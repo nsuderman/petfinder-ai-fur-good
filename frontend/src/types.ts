@@ -1,6 +1,10 @@
 export type Currency = 'MYR' | 'USD';
 
-export type AppTab = 'runway' | 'twin' | 'intake' | 'economics';
+export type WorkspaceMode = 'donor' | 'erp';
+
+export type AppTab = 'runway' | 'twin' | 'tracker' | 'intake' | 'economics';
+
+export type ShelterStage = 'intake' | 'medical' | 'fundraising' | 'funded' | 'adopted';
 
 export interface PetSummary {
   PetID: string;
@@ -27,6 +31,73 @@ export interface PetSummary {
   raised_myr: number;
   raised_usd: number;
   is_published_campaign?: boolean;
+}
+
+export interface ShelterNote {
+  ts: string;
+  author: string;
+  text: string;
+}
+
+export interface ShelterAnimal extends PetSummary {
+  stage: ShelterStage;
+  kennel_zone: string;
+  assigned_staff: string;
+  notes: ShelterNote[];
+  updated_at: string;
+}
+
+export interface RosterResponse {
+  items: ShelterAnimal[];
+  pipeline_counts: Record<ShelterStage, number>;
+  total_tracked: number;
+  total_budget_myr: number;
+  total_raised_myr: number;
+}
+
+export interface PortfolioAnalytics {
+  state_funding_gaps: {
+    state: string;
+    pet_count: number;
+    total_budget_myr: number;
+    avg_p_stay30_pct: number;
+  }[];
+  risk_by_species: {
+    species: string;
+    urgent: number;
+    moderate: number;
+    fast: number;
+    total_budget_myr: number;
+  }[];
+  survival_curves: {
+    day: number;
+    label: string;
+    urgent_pct: number;
+    moderate_pct: number;
+    fast_pct: number;
+    urgent_burn_myr: number;
+  }[];
+  confounding_chart: {
+    age_bracket: string;
+    sterilized_yes_pct: number;
+    sterilized_no_pct: number;
+  }[];
+  photo_lift_chart: {
+    bucket: string;
+    count: number;
+    p_stay30_pct: number;
+  }[];
+  calibration_points: {
+    quartile: string;
+    pred_pct: number;
+    actual_pct: number;
+    expected_days: number;
+  }[];
+  pipeline_counts: Record<ShelterStage, number>;
+  total_tracked: number;
+  roster_budget_myr: number;
+  roster_raised_myr: number;
+  ledger: LedgerSummary;
 }
 
 export interface MedicalGrant {

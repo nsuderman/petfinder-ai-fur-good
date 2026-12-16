@@ -274,9 +274,13 @@ class UntilHomeEngine:
         self.analyze_latencies: deque[float] = deque(maxlen=200)
         self.twin_latencies: deque[float] = deque(maxlen=200)
 
-        # Warm up ONNX & LightGBM once
+        # Warm up ONNX, LightGBM, and gallery dot product once at startup
         dummy = np.zeros((1, 3, int(self.vision_cfg["img_size"]), int(self.vision_cfg["img_size"])), dtype=np.float32)
-        self.ort_sess.run(["embedding"], {"image": dummy})
+        dummy_emb = self.ort_sess.run(["embedding"], {"image": dummy})[0][0].astype(np.float32)
+        _ = self.gallery_emb @ dummy_emb
+        dummy_x = np.zeros((1, len(self.adopt_bundle["feature_names"])), dtype=np.float32)
+        _ = self.adopt_bundle["boosters"][0].predict(dummy_x, num_threads=1)
+        self._portfolio_analytics: dict[str, Any] | None = None
 
         assert "torch" not in sys.modules, "PyTorch must never be loaded by backend serving!"
 
@@ -641,3 +645,118 @@ class UntilHomeEngine:
         if not str(candidate).startswith(str(RAW_IMAGES_DIR.resolve())):
             return None
         return candidate if candidate.exists() else None
+
+    def compute_portfolio_analytics(self) -> dict[str, Any]:
+        """Compute cached portfolio analytics, survival curves, and validation chart series."""
+        if self._portfolio_analytics is not None:
+            return self._portfolio_analytics
+
+        df = self.gallery_cat
+        # 1. Top 8 Malaysia states by estimated care budget
+        st_df = (
+            df.groupby("StateName")
+            .agg(
+                pet_count=("PetID", "count"),
+                total_budget_myr=("care_budget_myr", "sum"),
+                avg_stay30=("p_stay_gt_30", "mean"),
+            )
+            .reset_index()
+            .sort_values("total_budget_myr", ascending=False)
+            .head(8)
+        )
+        state_funding_gaps = [
+            {
+                "state": str(r["StateName"]),
+                "pet_count": int(r["pet_count"]),
+                "total_budget_myr": round(float(r["total_budget_myr"]), 0),
+                "avg_p_stay30_pct": round(float(r["avg_stay30"]) * 100.0, 1),
+            }
+            for _, r in st_df.iterrows()
+        ]
+
+        # 2. Risk tier breakdown by species
+        risk_by_species: list[dict[str, Any]] = []
+        for sp in ("Dog", "Cat"):
+            sub = df[df["Type"] == sp]
+            risk_by_species.append(
+                {
+                    "species": sp,
+                    "urgent": int((sub["risk_tier"] == "urgent").sum()),
+                    "moderate": int((sub["risk_tier"] == "moderate").sum()),
+                    "fast": int((sub["risk_tier"] == "fast").sum()),
+                    "total_budget_myr": round(float(sub["care_budget_myr"].sum()), 0),
+                }
+            )
+
+        # 3. 120-day survival & cumulative care burn curves for Urgent, Moderate, Fast cohorts
+        days_grid = [0, 7, 14, 30, 45, 60, 90, 120]
+        # Exponential survival decay calibrated so S(30d) aligns with cohort mean P(Stay > 30d)
+        lambdas = {"urgent": 0.0085, "moderate": 0.020, "fast": 0.045}
+        avg_weekly = float(df["Type"].map(lambda t: 50.0 if t == "Dog" else 35.0).mean())
+        survival_curves = []
+        for d in days_grid:
+            s_urg = float(np.exp(-lambdas["urgent"] * d) * 100.0)
+            s_mod = float(np.exp(-lambdas["moderate"] * d) * 100.0)
+            s_fst = float(np.exp(-lambdas["fast"] * d) * 100.0)
+            survival_curves.append(
+                {
+                    "day": d,
+                    "label": f"Day {d}",
+                    "urgent_pct": round(s_urg, 1),
+                    "moderate_pct": round(s_mod, 1),
+                    "fast_pct": round(s_fst, 1),
+                    "urgent_burn_myr": round((d / 7.0) * avg_weekly * (0.5 + 0.5 * s_urg / 100.0), 1),
+                }
+            )
+
+        # 4. Load verified Phase 1 & Phase 2 report charts
+        p1_path = ROOT / "reports" / "phase1_metrics.json"
+        p2_path = ROOT / "reports" / "phase2_metrics.json"
+        confounding_chart: list[dict[str, Any]] = []
+        photo_lift_chart: list[dict[str, Any]] = []
+        calibration_points: list[dict[str, Any]] = []
+
+        if p1_path.exists():
+            p1 = json.loads(p1_path.read_text(encoding="utf-8"))
+            by_age = p1["adoption"]["confounding"]["medical"]["Sterilized"]["by_age"]
+            brackets = ["0-3m", "4-12m", "13-36m", "37m+"]
+            for br in brackets:
+                yes_row = next((x for x in by_age if x["age_bracket"] == br and x["label"] == "Yes"), None)
+                no_row = next((x for x in by_age if x["age_bracket"] == br and x["label"] == "No"), None)
+                confounding_chart.append(
+                    {
+                        "age_bracket": br,
+                        "sterilized_yes_pct": round(float(yes_row["p_stay_gt_30"]) * 100.0, 1) if yes_row else 0.0,
+                        "sterilized_no_pct": round(float(no_row["p_stay_gt_30"]) * 100.0, 1) if no_row else 0.0,
+                    }
+                )
+            for row in p1["adoption"]["confounding"]["photo_amt"]:
+                photo_lift_chart.append(
+                    {
+                        "bucket": str(row["photo_bucket"]),
+                        "count": int(row["count"]),
+                        "p_stay30_pct": round(float(row["p_stay_gt_30"]) * 100.0, 1),
+                    }
+                )
+
+        if p2_path.exists():
+            p2 = json.loads(p2_path.read_text(encoding="utf-8"))
+            for q in p2["model1_adoption"]["care_runway_calibration"]:
+                calibration_points.append(
+                    {
+                        "quartile": str(q["quartile"]).replace("_", " "),
+                        "pred_pct": round(float(q["pred_p_stay30"]) * 100.0, 1),
+                        "actual_pct": round(float(q["actual_p_stay30"]) * 100.0, 1),
+                        "expected_days": round(float(q["pred_expected_days"]), 1),
+                    }
+                )
+
+        self._portfolio_analytics = {
+            "state_funding_gaps": state_funding_gaps,
+            "risk_by_species": risk_by_species,
+            "survival_curves": survival_curves,
+            "confounding_chart": confounding_chart,
+            "photo_lift_chart": photo_lift_chart,
+            "calibration_points": calibration_points,
+        }
+        return self._portfolio_analytics

@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertOctagon,
   CheckCircle2,
@@ -9,8 +10,20 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { formatMoney, publishCampaign, submitAnalyzeListing } from '../api';
 import type { AnalyzeListingResponse, Currency, OptionsResponse } from '../types';
+import { RadialGauge } from './MotionPrimitives';
 
 interface RescuerIntakeProps {
   currency: Currency;
@@ -67,7 +80,6 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
     setDescription(String(f.Description ?? ''));
     setUploadedFile(null);
     setSamplePetId(preset.sample_pet_id);
-    // Allow self only for legitimate senior_dog preset so adversarial spam triggers duplicate detection!
     setAllowSelfId(preset.id === 'senior_dog' ? preset.sample_pet_id : null);
     setPreviewUrl(preset.sample_pet_id ? `/api/pet-image/${preset.sample_pet_id}` : null);
     setPublishedId(null);
@@ -155,6 +167,11 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
   };
 
   const breedsFiltered = (options?.breeds ?? []).filter((b) => b.Type === petType);
+  const shapChartData = (result?.shap_drivers ?? []).map((d) => ({
+    label: d.label.length > 26 ? `${d.label.slice(0, 24)}…` : d.label,
+    fullLabel: d.label,
+    val: d.shap_long_stay,
+  }));
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
@@ -165,11 +182,11 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
       >
         <div>
           <h2 className="font-display text-2xl font-semibold text-[#1F1C18]">
-            Rescuer Intake &amp; Campaign Studio
+            Smart Intake Studio
           </h2>
           <p className="mt-1 text-xs text-[#5E564C]">
             Runs Model 1 (Calibrated Runway), Model 2 (Photo Coach), TreeSHAP, and Model 4 (Trust
-            &amp; Safety) in one CPU call.
+            &amp; Safety) before onboarding an animal to the Shelter ERP.
           </p>
         </div>
 
@@ -413,54 +430,83 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
         )}
 
         {result && (
-          <>
-            {/* Trust & Safety Gate Banner */}
-            <div
-              className={`rounded-2xl border p-5 ${
-                result.trust_safety.status === 'blocked'
-                  ? 'border-red-300 bg-red-50 text-red-950'
-                  : result.trust_safety.status === 'review'
-                    ? 'border-amber-300 bg-amber-50 text-amber-950'
-                    : 'border-[#1F6F5C]/30 bg-[#1F6F5C]/8 text-[#1F1C18]'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-semibold">
-                  {result.trust_safety.status === 'blocked' ? (
-                    <AlertOctagon className="h-5 w-5 text-red-600" />
-                  ) : result.trust_safety.status === 'review' ? (
-                    <ShieldAlert className="h-5 w-5 text-amber-700" />
-                  ) : (
-                    <ShieldCheck className="h-5 w-5 text-[#1F6F5C]" />
-                  )}
-                  <span>
-                    Model 4 Trust &amp; Safety:{' '}
-                    {result.trust_safety.status === 'verified'
-                      ? 'Verified Ready'
-                      : result.trust_safety.status === 'review'
-                        ? 'Needs Manual Review'
-                        : 'Blocked from Fundraising'}
-                  </span>
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-5"
+          >
+            {/* Trust & Safety Gate + Radial Gauges */}
+            <div className="grid gap-4 sm:grid-cols-12">
+              <div
+                className={`rounded-2xl border p-5 sm:col-span-8 ${
+                  result.trust_safety.status === 'blocked'
+                    ? 'border-red-300 bg-red-50 text-red-950'
+                    : result.trust_safety.status === 'review'
+                      ? 'border-amber-300 bg-amber-50 text-amber-950'
+                      : 'border-[#1F6F5C]/30 bg-[#1F6F5C]/8 text-[#1F1C18]'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-semibold">
+                    {result.trust_safety.status === 'blocked' ? (
+                      <AlertOctagon className="h-5 w-5 text-red-600" />
+                    ) : result.trust_safety.status === 'review' ? (
+                      <ShieldAlert className="h-5 w-5 text-amber-700" />
+                    ) : (
+                      <ShieldCheck className="h-5 w-5 text-[#1F6F5C]" />
+                    )}
+                    <span>
+                      Model 4:{' '}
+                      {result.trust_safety.status === 'verified'
+                        ? 'Verified Ready'
+                        : result.trust_safety.status === 'review'
+                          ? 'Needs Review'
+                          : 'Blocked'}
+                    </span>
+                  </div>
+                  <span className="font-mono-num text-xs">{result.latency_ms} ms CPU</span>
                 </div>
-                <span className="font-mono-num text-xs">
-                  Trust Score {result.trust_safety.trust_score}/100 · {result.latency_ms} ms CPU
-                </span>
+                {result.trust_safety.alerts.length > 0 ? (
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {result.trust_safety.alerts.map((a) => (
+                      <li key={a} className="flex items-start gap-1.5">
+                        <FileWarning className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {a}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1.5 text-xs text-[#5E564C]">
+                    Passed pHash duplicate check (min dist {result.trust_safety.min_phash_distance}),
+                    TF-IDF clone check (max cos {result.trust_safety.max_desc_cosine}), and
+                    IsolationForest anomaly gate.
+                  </p>
+                )}
               </div>
-              {result.trust_safety.alerts.length > 0 ? (
-                <ul className="mt-2 space-y-1 text-xs">
-                  {result.trust_safety.alerts.map((a) => (
-                    <li key={a} className="flex items-start gap-1.5">
-                      <FileWarning className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {a}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-1 text-xs text-[#5E564C]">
-                  Passed pHash duplicate check (min dist {result.trust_safety.min_phash_distance}),
-                  TF-IDF description clone check (max cos {result.trust_safety.max_desc_cosine}),
-                  and IsolationForest metadata anomaly gate.
-                </p>
-              )}
+
+              <div className="flex items-center justify-around rounded-2xl border border-[#E7DFD3] bg-white p-3 sm:col-span-4">
+                <RadialGauge
+                  value={result.trust_safety.trust_score}
+                  max={100}
+                  label="Trust"
+                  tone={
+                    result.trust_safety.trust_score >= 80
+                      ? 'sage'
+                      : result.trust_safety.trust_score >= 50
+                        ? 'amber'
+                        : 'terracotta'
+                  }
+                  size={84}
+                />
+                {result.pawpularity && (
+                  <RadialGauge
+                    value={result.pawpularity.score}
+                    max={100}
+                    label="Appeal"
+                    tone={result.pawpularity.score >= 45 ? 'sage' : 'amber'}
+                    size={84}
+                  />
+                )}
+              </div>
             </div>
 
             {/* Calibrated Runway & Care Budget */}
@@ -525,57 +571,60 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
               )}
             </div>
 
-            {/* TreeSHAP + Photo Coach */}
+            {/* TreeSHAP Recharts Waterfall + Photo Coach */}
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="rounded-2xl border border-[#E7DFD3] bg-white p-5">
                 <h4 className="font-display text-lg font-semibold text-[#1F1C18]">
-                  Top TreeSHAP Drivers (Long-Stay Risk)
+                  Top TreeSHAP Drivers
                 </h4>
                 <p className="text-[11px] text-[#5E564C]">
-                  Log-odds impact on P(Stay &gt; 30 days) for this exact listing.
+                  Terracotta increases &gt;30d wait risk; sage speeds adoption.
                 </p>
-                <div className="mt-3 space-y-2.5">
-                  {result.shap_drivers.map((d) => {
-                    const mag = Math.min(100, Math.round(Math.abs(d.shap_long_stay) * 160));
-                    const isUp = d.shap_long_stay > 0;
-                    return (
-                      <div key={d.feature} className="text-xs">
-                        <div className="flex justify-between">
-                          <span className="font-medium text-[#1F1C18]">{d.label}</span>
-                          <span
-                            className={`font-mono-num font-semibold ${
-                              isUp ? 'text-[#D95D39]' : 'text-[#1F6F5C]'
-                            }`}
-                          >
-                            {isUp ? '+' : ''}
-                            {d.shap_long_stay.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#EFE8DC]">
-                          <div
-                            className={`h-full rounded-full ${
-                              isUp ? 'bg-[#D95D39]' : 'bg-[#1F6F5C]'
-                            }`}
-                            style={{ width: `${Math.max(8, mag)}%` }}
+                <div className="mt-2" style={{ width: '100%', height: 195 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={shapChartData}
+                      layout="vertical"
+                      margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#EFE8DC" horizontal={false} />
+                      <XAxis type="number" tick={{ fontSize: 10, fill: '#5E564C' }} />
+                      <YAxis
+                        type="category"
+                        dataKey="label"
+                        width={125}
+                        tick={{ fontSize: 10, fill: '#1F1C18' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <ReferenceLine x={0} stroke="#1F1C18" strokeOpacity={0.35} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#1F1C18',
+                          border: 'none',
+                          borderRadius: '8px',
+                          color: '#FAF7F2',
+                          fontSize: '11px',
+                        }}
+                        formatter={(v) => [Number(v ?? 0).toFixed(3), 'SHAP Log-Odds']}
+                      />
+                      <Bar dataKey="val" barSize={12} radius={[4, 4, 4, 4]}>
+                        {shapChartData.map((d) => (
+                          <Cell
+                            key={d.label}
+                            fill={d.val > 0 ? '#D95D39' : '#1F6F5C'}
                           />
-                        </div>
-                      </div>
-                    );
-                  })}
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-[#E7DFD3] bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-display text-lg font-semibold text-[#1F1C18]">
-                    Photo &amp; Listing Coach
-                  </h4>
-                  {result.pawpularity && (
-                    <span className="font-mono-num rounded-full bg-[#FAF7F2] px-2.5 py-0.5 text-xs font-semibold text-[#1F1C18]">
-                      Appeal {result.pawpularity.score}/100
-                    </span>
-                  )}
-                </div>
+                <h4 className="font-display text-lg font-semibold text-[#1F1C18]">
+                  Photo &amp; Listing Coach
+                </h4>
                 <div className="mt-3 space-y-2">
                   {result.photo_coach.strengths.map((s) => (
                     <div key={s} className="flex items-center gap-1.5 text-xs text-[#1F6F5C]">
@@ -599,10 +648,10 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7DFD3] bg-white p-5">
               <div className="text-xs text-[#5E564C]">
                 {publishedId
-                  ? `Campaign published as ${publishedId}! It is now live at the top of Sponsor Runway.`
+                  ? `Published as ${publishedId}! Now live on BOTH the Shelter ERP Board and Donor Runway.`
                   : result.trust_safety.status === 'blocked'
-                    ? 'Blocked listings cannot be published to the donor feed.'
-                    : 'Publish this validated care-runway campaign directly to the live Sponsor Runway.'}
+                    ? 'Blocked listings cannot be published to the Shelter ERP or Donor feed.'
+                    : 'Onboard this animal to the Shelter Ops ERP Board & live Sponsor Runway.'}
               </div>
               <button
                 type="button"
@@ -611,10 +660,14 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
                 className="inline-flex items-center gap-2 rounded-xl bg-[#1F6F5C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#185849] disabled:opacity-45"
               >
                 <Rocket className="h-3.5 w-3.5" />
-                {publishedId ? 'Published to Runway' : publishing ? 'Publishing...' : 'Publish Campaign'}
+                {publishedId
+                  ? 'Onboarded & Live'
+                  : publishing
+                    ? 'Publishing...'
+                    : 'Publish to Runway & Shelter ERP'}
               </button>
             </div>
-          </>
+          </motion.div>
         )}
       </div>
     </div>

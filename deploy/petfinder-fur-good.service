@@ -1,0 +1,17 @@
+[Unit]
+Description=UntilHome + Rescue Twin (PetFinder.my AI Fur Good) FastAPI CPU Service
+After=network.target
+
+[Service]
+Type=simple
+User=nate
+Group=nate
+WorkingDirectory=/home/nate/code/dev/petfinder
+Environment="CUDA_VISIBLE_DEVICES=0"
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=/home/nate/code/dev/petfinder/.venv/bin/uvicorn backend.app:app --host 127.0.0.1 --port 8088 --workers 1
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

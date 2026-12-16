@@ -1,7 +1,10 @@
 import { useState, type ChangeEvent } from 'react';
+import { motion } from 'framer-motion';
 import { AlertTriangle, Camera, CheckCircle2, Heart, Sparkles, Upload } from 'lucide-react';
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatAge, formatMoney, submitFindTwin } from '../api';
 import type { Currency, DonationReceipt, FindTwinResponse, LedgerSummary } from '../types';
+import { RadialGauge, SpotlightCard } from './MotionPrimitives';
 import { TwinCardCanvas } from './TwinCardCanvas';
 
 interface RescueTwinStudioProps {
@@ -66,8 +69,14 @@ export function RescueTwinStudio({
     }
   };
 
-  const flagEntries = result
-    ? Object.entries(result.pawpularity.flags).sort((a, b) => b[1] - a[1])
+  const flagChartData = result
+    ? Object.entries(result.pawpularity.flags)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([flag, prob]) => ({
+          flag,
+          pct: Math.round(prob * 100),
+        }))
     : [];
 
   return (
@@ -93,12 +102,7 @@ export function RescueTwinStudio({
                 Drop or select a pet photo
               </span>
               <span className="mt-0.5 text-xs text-[#5E564C]">JPG, PNG, or WEBP up to 10 MB</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
+              <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
             </label>
 
             <div className="mt-4">
@@ -126,18 +130,31 @@ export function RescueTwinStudio({
 
           <div className="lg:col-span-7">
             {!previewUrl && !loading && (
-              <div className="flex h-full min-h-[280px] flex-col items-center justify-center rounded-2xl border border-[#EFE8DC] bg-[#FAF7F2] p-8 text-center">
+              <div className="flex h-full min-h-[290px] flex-col items-center justify-center rounded-2xl border border-[#EFE8DC] bg-[#FAF7F2] p-8 text-center">
                 <Sparkles className="h-8 w-8 text-[#1F6F5C]" />
                 <p className="mt-3 max-w-md text-sm text-[#5E564C]">
                   Select a sample photo on the left (or upload your own pet) to see live CPU ONNX
-                  matching, Pawpularity appeal coaching, and a shareable keepsake card.
+                  matching, Pawpularity radial scoring, and a shareable keepsake card.
                 </p>
               </div>
             )}
 
-            {loading && (
-              <div className="flex h-full min-h-[280px] items-center justify-center rounded-2xl border border-[#EFE8DC] bg-[#FAF7F2] text-sm text-[#5E564C]">
-                Running CPU ONNX vision encoder &amp; gallery similarity search...
+            {loading && previewUrl && (
+              <div className="relative flex h-full min-h-[290px] items-center justify-center overflow-hidden rounded-2xl border border-[#E7DFD3] bg-[#FAF7F2]">
+                <img
+                  src={previewUrl}
+                  alt="Scanning"
+                  className="h-44 w-44 rounded-xl object-cover opacity-60 blur-[1px]"
+                />
+                <motion.div
+                  initial={{ y: '-100%' }}
+                  animate={{ y: '100%' }}
+                  transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
+                  className="pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-[#1F6F5C]/25 to-transparent"
+                />
+                <span className="absolute bottom-4 rounded-full bg-[#1F1C18] px-3.5 py-1 text-xs font-semibold text-white">
+                  Running CPU ONNX Encoder &amp; Gallery Search...
+                </span>
               </div>
             )}
 
@@ -148,7 +165,11 @@ export function RescueTwinStudio({
             )}
 
             {result && previewUrl && !loading && (
-              <div className="space-y-4">
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4"
+              >
                 {result.is_ood_non_pet && (
                   <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
                     <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
@@ -177,62 +198,81 @@ export function RescueTwinStudio({
                     />
                     <div className="mt-2 flex items-center justify-between text-xs text-[#5E564C]">
                       <span>
-                        Detected:{' '}
                         <strong className="text-[#1F1C18]">
                           {result.is_ood_non_pet ? 'Uncertain (OOD)' : result.predicted_species}
-                        </strong>
+                        </strong>{' '}
+                        ({Math.round(result.species_confidence * 100)}%)
                       </span>
                       <span className="font-mono-num">{result.latency_ms} ms CPU</span>
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] p-4 sm:col-span-8">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-xs font-semibold text-[#5E564C]">
-                          Model 2 · AI Photo Appeal (Pawpularity)
+                    <div className="flex flex-wrap items-center gap-4">
+                      <RadialGauge
+                        value={result.pawpularity.score}
+                        max={100}
+                        label="Pawpularity"
+                        sublabel={`${result.pawpularity.percentile}th pct`}
+                        tone={result.pawpularity.score >= 45 ? 'sage' : 'terracotta'}
+                        size={96}
+                      />
+                      <div className="min-w-[180px] flex-1">
+                        <div className="mb-1 text-[11px] font-semibold text-[#5E564C]">
+                          Top Visual Composition Signals (Model 2)
                         </div>
-                        <div className="mt-0.5 flex items-baseline gap-2">
-                          <span className="font-mono-num text-3xl font-semibold text-[#1F1C18]">
-                            {result.pawpularity.score}
-                          </span>
-                          <span className="text-xs text-[#5E564C]">
-                            / 100 · {result.pawpularity.percentile}th percentile
-                          </span>
+                        <div style={{ width: '100%', height: 122 }}>
+                          <ResponsiveContainer width="100%" height="100%">
+                            <BarChart
+                              data={flagChartData}
+                              layout="vertical"
+                              margin={{ top: 0, right: 10, left: 0, bottom: 0 }}
+                            >
+                              <XAxis type="number" domain={[0, 100]} hide />
+                              <YAxis
+                                type="category"
+                                dataKey="flag"
+                                width={78}
+                                tick={{ fontSize: 10, fill: '#1F1C18' }}
+                                axisLine={false}
+                                tickLine={false}
+                              />
+                              <Tooltip
+                                contentStyle={{
+                                  backgroundColor: '#1F1C18',
+                                  border: 'none',
+                                  borderRadius: '8px',
+                                  color: '#FAF7F2',
+                                  fontSize: '11px',
+                                }}
+                                formatter={(v) => [`${v}%`, 'Confidence']}
+                              />
+                              <Bar dataKey="pct" radius={[0, 4, 4, 0]} barSize={10}>
+                                {flagChartData.map((entry) => (
+                                  <Cell
+                                    key={entry.flag}
+                                    fill={entry.pct >= 55 ? '#1F6F5C' : '#C7821A'}
+                                  />
+                                ))}
+                              </Bar>
+                            </BarChart>
+                          </ResponsiveContainer>
                         </div>
                       </div>
-                      <div className="rounded-full bg-[#1F6F5C]/12 px-3 py-1 text-xs font-semibold text-[#1F6F5C]">
-                        {Math.round(result.species_confidence * 100)}% {result.predicted_species}
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {flagEntries.slice(0, 6).map(([flag, prob]) => (
-                        <span
-                          key={flag}
-                          className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                            prob >= 0.55
-                              ? 'bg-[#1F6F5C]/12 text-[#1F6F5C]'
-                              : 'border border-[#E7DFD3] bg-white text-[#5E564C]'
-                          }`}
-                        >
-                          {flag}: {Math.round(prob * 100)}%
-                        </span>
-                      ))}
                     </div>
 
                     {result.photo_coach.strengths.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#1F6F5C]">
+                      <div className="mt-2 flex flex-wrap gap-2 border-t border-[#E7DFD3] pt-2 text-[11px] text-[#1F6F5C]">
                         {result.photo_coach.strengths.map((s) => (
                           <span key={s} className="inline-flex items-center gap-1">
-                            <CheckCircle2 className="h-3.5 w-3.5" /> {s}
+                            <CheckCircle2 className="h-3 w-3" /> {s}
                           </span>
                         ))}
                       </div>
                     )}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             )}
           </div>
         </div>
@@ -251,13 +291,11 @@ export function RescueTwinStudio({
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {result.matches.slice(0, 3).map((m, idx) => (
-                <div
+                <SpotlightCard
                   key={m.PetID}
                   onClick={() => setSelectedTwinIdx(idx)}
-                  className={`cursor-pointer overflow-hidden rounded-2xl border bg-white transition ${
-                    selectedTwinIdx === idx
-                      ? 'border-[#D95D39] ring-2 ring-[#D95D39]/20'
-                      : 'border-[#E7DFD3] hover:border-[#1F1C18]/40'
+                  className={`cursor-pointer ${
+                    selectedTwinIdx === idx ? 'border-[#D95D39] ring-2 ring-[#D95D39]/25' : ''
                   }`}
                 >
                   <div className="relative aspect-[4/3] bg-[#EFE8DC]">
@@ -302,7 +340,7 @@ export function RescueTwinStudio({
                       </button>
                     </div>
                   </div>
-                </div>
+                </SpotlightCard>
               ))}
             </div>
           </section>

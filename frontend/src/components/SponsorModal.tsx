@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, HeartHandshake, QrCode, CreditCard, ShieldCheck, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { CheckCircle2, CreditCard, HeartHandshake, QrCode, ShieldCheck, X } from 'lucide-react';
 import { createDonation, fetchPetDetail, formatAge, formatMoney } from '../api';
 import type { Currency, DonationReceipt, LedgerSummary, PetDetailResponse } from '../types';
+import { SurvivalBurnChart } from './MotionPrimitives';
 
 interface SponsorModalProps {
   petId: string | null;
@@ -83,10 +85,15 @@ export function SponsorModal({ petId, currency, onClose, onDonated }: SponsorMod
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C18]/55 p-4 backdrop-blur-xs">
-      <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E7DFD3] bg-[#FAF7F2] shadow-2xl">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E7DFD3] bg-[#FAF7F2] shadow-2xl"
+      >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full border border-[#E7DFD3] bg-white p-2 text-[#5E564C] hover:text-[#1F1C18]"
+          className="absolute right-4 top-4 z-10 rounded-full border border-[#E7DFD3] bg-white p-2 text-[#5E564C] hover:text-[#1F1C18]"
           aria-label="Close sponsor drawer"
         >
           <X className="h-4 w-4" />
@@ -106,9 +113,14 @@ export function SponsorModal({ petId, currency, onClose, onDonated }: SponsorMod
 
         {detail && receipt && (
           <div className="p-7">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#1F6F5C]/10 px-3 py-1 text-xs font-semibold text-[#1F6F5C]">
+            <motion.div
+              initial={{ scale: 0.88, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+              className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#1F6F5C]/12 px-3 py-1 text-xs font-semibold text-[#1F6F5C]"
+            >
               <CheckCircle2 className="h-4 w-4" /> Simulated Sandbox Receipt · Zero Real Charge
-            </div>
+            </motion.div>
             <h3 className="font-display text-2xl font-semibold text-[#1F1C18]">
               Thank you for supporting {detail.Name}!
             </h3>
@@ -179,38 +191,26 @@ export function SponsorModal({ petId, currency, onClose, onDonated }: SponsorMod
               </div>
             </div>
 
-            {detail.survival_buckets && (
-              <div className="mt-5 rounded-xl border border-[#E7DFD3] bg-white p-4">
-                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[#1F1C18]">
-                  <span>Calibrated Adoption-Speed Probability</span>
-                  <span className="font-mono-num text-[#5E564C]">
-                    Expected ~{detail.runway.expected_days} days
-                  </span>
-                </div>
-                <div className="grid grid-cols-5 gap-2">
-                  {detail.survival_buckets.map((b) => (
-                    <div key={b.bucket} className="text-center">
-                      <div className="flex h-14 items-end justify-center rounded-md bg-[#FAF7F2] p-1">
-                        <div
-                          className="w-full rounded-sm bg-[#1F6F5C]/80"
-                          style={{ height: `${Math.max(8, Math.round(b.prob * 100))}%` }}
-                        />
-                      </div>
-                      <div className="font-mono-num mt-1 text-[11px] font-medium text-[#1F1C18]">
-                        {Math.round(b.prob * 100)}%
-                      </div>
-                      <div className="text-[10px] text-[#5E564C]">{b.bucket}</div>
-                    </div>
-                  ))}
-                </div>
+            <div className="mt-5 rounded-xl border border-[#E7DFD3] bg-white p-4">
+              <div className="mb-1 flex items-center justify-between text-xs font-semibold text-[#1F1C18]">
+                <span>120-Day Survival Probability &amp; Care Burn</span>
+                <span className="font-mono-num text-[#5E564C]">
+                  Expected ~{detail.runway.expected_days} days
+                </span>
               </div>
-            )}
+              <SurvivalBurnChart
+                pStay30={detail.runway.p_stay_gt_30}
+                petType={detail.Type}
+                currency={currency}
+                height={145}
+              />
+            </div>
 
             <div className="mt-4 rounded-xl border border-[#E7DFD3] bg-white p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-sm font-semibold text-[#1F1C18]">
-                    1. Food & Shelter Care Runway
+                    1. Food &amp; Shelter Care Runway
                   </div>
                   <div className="text-xs text-[#5E564C]">
                     {formatMoney(weeklyMyr, currency)} / week benchmark ({detail.Type})
@@ -335,7 +335,7 @@ export function SponsorModal({ petId, currency, onClose, onDonated }: SponsorMod
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }

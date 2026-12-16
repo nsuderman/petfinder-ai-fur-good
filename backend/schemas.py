@@ -41,6 +41,18 @@ class PublishCampaignRequest(BaseModel):
     trust_status: str = Field(default="verified")
 
 
+class UpdateRosterAnimalRequest(BaseModel):
+    stage: str | None = Field(default=None, pattern="^(intake|medical|fundraising|funded|adopted)$")
+    kennel_zone: str | None = Field(default=None, min_length=1, max_length=64)
+    assigned_staff: str | None = Field(default=None, min_length=1, max_length=64)
+    vaccinated: int | None = Field(default=None, ge=1, le=3)
+    dewormed: int | None = Field(default=None, ge=1, le=3)
+    sterilized: int | None = Field(default=None, ge=1, le=3)
+    health: int | None = Field(default=None, ge=0, le=3)
+    new_note: str | None = Field(default=None, max_length=500)
+    note_author: str = Field(default="Shelter Staff", max_length=64)
+
+
 class HealthResponse(BaseModel):
     status: str
     torch_imported: bool

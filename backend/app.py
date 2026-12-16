@@ -24,11 +24,19 @@ from backend.db import (
     get_pet_raised_map,
     init_db,
     list_published_campaigns,
+    list_shelter_roster,
     record_donation,
     save_campaign,
+    seed_shelter_roster,
+    update_shelter_animal,
 )
 from backend.engine import UntilHomeEngine
-from backend.schemas import DonationRequest, HealthResponse, PublishCampaignRequest
+from backend.schemas import (
+    DonationRequest,
+    HealthResponse,
+    PublishCampaignRequest,
+    UpdateRosterAnimalRequest,
+)
 from src.ml.adoption_features import compute_runway_and_budget
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +74,7 @@ def _load_metrics_report() -> dict[str, Any]:
 async def lifespan(app: FastAPI):
     init_db(DEFAULT_DB_PATH)
     app.state.engine = UntilHomeEngine()
+    seed_shelter_roster(app.state.engine.gallery_cat, DEFAULT_DB_PATH)
     app.state.metrics_report = _load_metrics_report()
     yield
 
@@ -608,6 +617,42 @@ def api_ledger(request: Request) -> dict[str, Any]:
     }
 
 
+@app.get("/api/shelter/roster")
+def api_shelter_roster(
+    stage: str = Query("all", pattern="^(all|intake|medical|fundraising|funded|adopted)$"),
+    species: str = Query("all", pattern="^(all|Dog|Cat)$"),
+    search: str = Query(""),
+) -> dict[str, Any]:
+    return list_shelter_roster(stage=stage, species=species, search=search, db_path=DEFAULT_DB_PATH)
+
+
+@app.patch("/api/shelter/roster/{pet_id}")
+def api_update_shelter_animal(pet_id: str, payload: UpdateRosterAnimalRequest) -> dict[str, Any]:
+    updated = update_shelter_animal(
+        pet_id=pet_id,
+        updates=payload.model_dump(exclude_none=True),
+        db_path=DEFAULT_DB_PATH,
+    )
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Tracked shelter animal not found.")
+    return {"animal": updated}
+
+
+@app.get("/api/shelter/analytics")
+def api_shelter_analytics(request: Request) -> dict[str, Any]:
+    eng = _get_engine(request)
+    roster = list_shelter_roster(db_path=DEFAULT_DB_PATH)
+    ledger = get_ledger_summary(DEFAULT_DB_PATH)
+    return {
+        **eng.compute_portfolio_analytics(),
+        "pipeline_counts": roster["pipeline_counts"],
+        "total_tracked": roster["total_tracked"],
+        "roster_budget_myr": roster["total_budget_myr"],
+        "roster_raised_myr": roster["total_raised_myr"],
+        "ledger": ledger,
+    }
+
+
 if (FRONTEND_DIST / "index.html").exists():
     assets_dir = FRONTEND_DIST / "assets"
     if assets_dir.exists():
@@ -616,7 +661,7 @@ if (FRONTEND_DIST / "index.html").exists():
     if samples_dir.exists():
         app.mount("/samples", StaticFiles(directory=str(samples_dir)), name="samples")
 
-    @app.get("/{full_path:path}")
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
     def serve_spa(full_path: str) -> Response:
         if full_path.startswith("api/"):
             return JSONResponse({"detail": "Not found"}, status_code=404)

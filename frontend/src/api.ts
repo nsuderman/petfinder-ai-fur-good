@@ -7,6 +7,9 @@ import type {
   OptionsResponse,
   PetDetailResponse,
   PetSummary,
+  PortfolioAnalytics,
+  RosterResponse,
+  ShelterAnimal,
 } from './types';
 
 const MYR_PER_USD = 4.3;
@@ -33,7 +36,7 @@ async function handleJson<T>(res: Response): Promise<T> {
       const err = await res.json();
       if (err?.detail) msg = String(err.detail);
     } catch {
-      // keep default message
+      // keep default
     }
     throw new Error(msg);
   }
@@ -87,7 +90,9 @@ export async function submitAnalyzeListing(formData: FormData): Promise<AnalyzeL
   return handleJson<AnalyzeListingResponse>(res);
 }
 
-export async function publishCampaign(payload: Record<string, unknown>): Promise<{ status: string; pet_id: string }> {
+export async function publishCampaign(
+  payload: Record<string, unknown>,
+): Promise<{ status: string; pet_id: string }> {
   const res = await fetch('/api/campaigns/publish', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -119,4 +124,35 @@ export async function fetchLedger(): Promise<{
 }> {
   const res = await fetch('/api/ledger');
   return handleJson<{ ledger: LedgerSummary; metrics_report: Record<string, unknown> }>(res);
+}
+
+export async function fetchShelterRoster(params?: {
+  stage?: string;
+  species?: string;
+  search?: string;
+}): Promise<RosterResponse> {
+  const qs = new URLSearchParams({
+    stage: params?.stage ?? 'all',
+    species: params?.species ?? 'all',
+    search: params?.search ?? '',
+  });
+  const res = await fetch(`/api/shelter/roster?${qs.toString()}`);
+  return handleJson<RosterResponse>(res);
+}
+
+export async function updateShelterAnimal(
+  petId: string,
+  payload: Record<string, unknown>,
+): Promise<{ animal: ShelterAnimal }> {
+  const res = await fetch(`/api/shelter/roster/${encodeURIComponent(petId)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleJson<{ animal: ShelterAnimal }>(res);
+}
+
+export async function fetchShelterAnalytics(): Promise<PortfolioAnalytics> {
+  const res = await fetch('/api/shelter/analytics');
+  return handleJson<PortfolioAnalytics>(res);
 }

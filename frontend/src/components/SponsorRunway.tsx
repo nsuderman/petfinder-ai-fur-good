@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Heart, MapPin, Search, Sparkles } from 'lucide-react';
 import { fetchPets, formatAge, formatMoney } from '../api';
 import type { Currency, PetSummary } from '../types';
+import { SpotlightCard } from './MotionPrimitives';
 
 interface SponsorRunwayProps {
   currency: Currency;
@@ -205,92 +206,91 @@ export function SponsorRunway({
             if (pet.Health >= 2) unmetPills.push('Vet Treatment');
 
             return (
-              <article
-                key={pet.PetID}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[#E7DFD3] bg-white transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFE8DC]">
-                  <img
-                    src={`/api/pet-image/${pet.PetID}`}
-                    alt={pet.Name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-                    {riskBadge(pet.risk_tier, pet.p_stay_gt_30)}
-                    {pet.is_published_campaign && (
-                      <span className="rounded-full bg-[#1F1C18] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                        New Listing
-                      </span>
-                    )}
-                  </div>
-                  <div className="font-mono-num absolute bottom-2.5 right-2.5 rounded-lg bg-[#1F1C18]/80 px-2 py-0.5 text-[11px] text-white backdrop-blur-xs">
-                    Appeal {Math.round(pet.pawpularity_score)}/100
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-display text-lg font-semibold text-[#1F1C18]">
-                        {pet.Name}
-                      </h3>
-                      <p className="text-xs text-[#5E564C]">
-                        {pet.Type} · {pet.BreedName} · {formatAge(pet.Age)}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#5E564C]">
-                      <MapPin className="h-3 w-3" /> {pet.StateName}
-                    </span>
-                  </div>
-
-                  <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#5E564C]">
-                    {pet.Description || 'Awaiting a caring family and monthly food support.'}
-                  </p>
-
-                  {unmetPills.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {unmetPills.slice(0, 3).map((pill) => (
-                        <span
-                          key={pill}
-                          className="rounded-md border border-[#E7DFD3] bg-[#FAF7F2] px-2 py-0.5 text-[10px] font-medium text-[#5E564C]"
-                        >
-                          {pill}
+              <SpotlightCard key={pet.PetID} className="group flex flex-col">
+                <div className="flex h-full flex-col">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFE8DC]">
+                    <img
+                      src={`/api/pet-image/${pet.PetID}`}
+                      alt={pet.Name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                      {riskBadge(pet.risk_tier, pet.p_stay_gt_30)}
+                      {pet.is_published_campaign && (
+                        <span className="rounded-full bg-[#1F1C18] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                          New Listing
                         </span>
-                      ))}
+                      )}
                     </div>
-                  )}
+                    <div className="font-mono-num absolute bottom-2.5 right-2.5 rounded-lg bg-[#1F1C18]/80 px-2 py-0.5 text-[11px] text-white backdrop-blur-xs">
+                      Appeal {Math.round(pet.pawpularity_score)}/100
+                    </div>
+                  </div>
 
-                  <div className="mt-auto pt-4">
-                    <div className="flex items-baseline justify-between text-xs">
-                      <span className="text-[#5E564C]">
-                        Est. stay{' '}
-                        <strong className="font-mono-num text-[#1F1C18]">
-                          {Math.round(pet.days_low)}–{Math.round(pet.days_high)}d
-                        </strong>
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-display text-lg font-semibold text-[#1F1C18]">
+                          {pet.Name}
+                        </h3>
+                        <p className="text-xs text-[#5E564C]">
+                          {pet.Type} · {pet.BreedName} · {formatAge(pet.Age)}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[#5E564C]">
+                        <MapPin className="h-3 w-3" /> {pet.StateName}
                       </span>
-                      <span className="font-mono-num font-semibold text-[#1F6F5C]">
-                        {formatMoney(pet.raised_myr, currency)} /{' '}
-                        {formatMoney(pet.care_budget_myr, currency)}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC]">
-                      <div
-                        className="h-full rounded-full bg-[#1F6F5C] transition-all"
-                        style={{ width: `${Math.max(4, pctFunded)}%` }}
-                      />
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectPet(pet.PetID)}
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#1F1C18] bg-[#FAF7F2] py-2.5 text-xs font-semibold text-[#1F1C18] transition hover:bg-[#1F1C18] hover:text-white"
-                    >
-                      <Heart className="h-3.5 w-3.5 text-[#D95D39]" /> Sponsor Care Runway
-                    </button>
+                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#5E564C]">
+                      {pet.Description || 'Awaiting a caring family and monthly food support.'}
+                    </p>
+
+                    {unmetPills.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {unmetPills.slice(0, 3).map((pill) => (
+                          <span
+                            key={pill}
+                            className="rounded-md border border-[#E7DFD3] bg-[#FAF7F2] px-2 py-0.5 text-[10px] font-medium text-[#5E564C]"
+                          >
+                            {pill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-auto pt-4">
+                      <div className="flex items-baseline justify-between text-xs">
+                        <span className="text-[#5E564C]">
+                          Est. stay{' '}
+                          <strong className="font-mono-num text-[#1F1C18]">
+                            {Math.round(pet.days_low)}–{Math.round(pet.days_high)}d
+                          </strong>
+                        </span>
+                        <span className="font-mono-num font-semibold text-[#1F6F5C]">
+                          {formatMoney(pet.raised_myr, currency)} /{' '}
+                          {formatMoney(pet.care_budget_myr, currency)}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC]">
+                        <div
+                          className="h-full rounded-full bg-[#1F6F5C] transition-all"
+                          style={{ width: `${Math.max(4, pctFunded)}%` }}
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectPet(pet.PetID)}
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#1F1C18] bg-[#FAF7F2] py-2.5 text-xs font-semibold text-[#1F1C18] transition hover:bg-[#1F1C18] hover:text-white"
+                      >
+                        <Heart className="h-3.5 w-3.5 text-[#D95D39]" /> Sponsor Care Runway
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
             );
           })}
         </div>

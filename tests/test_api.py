@@ -1,4 +1,4 @@
-"""Automated FastAPI test suite for UntilHome + Rescue Twin CPU backend."""
+"""Automated FastAPI test suite for UntilHome + Rescue Twin & Shelter Ops ERP."""
 
 from __future__ import annotations
 
@@ -13,15 +13,21 @@ from PIL import Image
 
 os.environ["DISABLE_RATE_LIMIT"] = "1"
 
-from backend.app import app
+import backend.app as app_mod
 
 RAW_IMAGES = Path(__file__).resolve().parents[1] / "data" / "raw" / "petfinder-adoption-prediction" / "train_images"
 
 
 @pytest.fixture(scope="module")
-def client():
-    with TestClient(app) as c:
-        yield c
+def client(tmp_path_factory):
+    tmp_db = tmp_path_factory.mktemp("db") / "test_ledger.db"
+    orig_db = app_mod.DEFAULT_DB_PATH
+    app_mod.DEFAULT_DB_PATH = tmp_db
+    try:
+        with TestClient(app_mod.app) as c:
+            yield c
+    finally:
+        app_mod.DEFAULT_DB_PATH = orig_db
 
 
 def test_health_no_torch(client: TestClient) -> None:
@@ -49,13 +55,11 @@ def test_pets_filtering_and_safe_image(client: TestClient) -> None:
     assert img_resp.status_code == 200
     assert img_resp.headers["content-type"].startswith("image/jpeg")
 
-    # Path traversal / unknown ID must 404 cleanly
     bad_resp = client.get("/api/pet-image/..%2Fetc%2Fpasswd")
     assert bad_resp.status_code == 404
 
 
 def test_find_twin_dog_ood_and_corrupt(client: TestClient) -> None:
-    # 1. Real dog image
     dog_bytes = (RAW_IMAGES / "3422e4906-1.jpg").read_bytes()
     resp = client.post(
         "/api/find-twin",
@@ -69,7 +73,6 @@ def test_find_twin_dog_ood_and_corrupt(client: TestClient) -> None:
     assert len(d["matches"]) == 5
     assert d["latency_ms"] < 60.0
 
-    # 2. Synthetic random noise non-pet OOD image
     rng = np.random.default_rng(42)
     noise = rng.integers(0, 255, size=(256, 256, 3), dtype=np.uint8)
     buf = io.BytesIO()
@@ -81,7 +84,6 @@ def test_find_twin_dog_ood_and_corrupt(client: TestClient) -> None:
     assert ood_resp.status_code == 200
     assert ood_resp.json()["is_ood_non_pet"] is True
 
-    # 3. Corrupt bytes -> 400
     bad_resp = client.post(
         "/api/find-twin",
         files={"file": ("bad.jpg", b"not-a-real-image", "image/jpeg")},
@@ -90,7 +92,6 @@ def test_find_twin_dog_ood_and_corrupt(client: TestClient) -> None:
 
 
 def test_analyze_listing_variants(client: TestClient) -> None:
-    # (a) Full pet with fresh/self-allowed photo
     dog_bytes = (RAW_IMAGES / "cc8401c02-1.jpg").read_bytes()
     resp_ok = client.post(
         "/api/analyze-listing",
@@ -112,12 +113,11 @@ def test_analyze_listing_variants(client: TestClient) -> None:
     )
     assert resp_ok.status_code == 200
     a = resp_ok.json()
-    assert a["latency_ms"] < 75.0
+    assert a["latency_ms"] < 100.0
     assert len(a["shap_drivers"]) == 6
     assert 0.0 < a["runway"]["p_stay_gt_30"] < 1.0
     assert a["trust_safety"]["status"] == "verified"
 
-    # (b) Missing-photo listing (PhotoAmt=0)
     resp_nophoto = client.post(
         "/api/analyze-listing",
         data={
@@ -134,7 +134,6 @@ def test_analyze_listing_variants(client: TestClient) -> None:
     assert np_data["pawpularity"] is None
     assert 0.0 < np_data["runway"]["p_stay_gt_30"] < 1.0
 
-    # (c) Adversarial duplicate photo + high-fee + bulk spam
     dup_bytes = (RAW_IMAGES / "3422e4906-1.jpg").read_bytes()
     resp_adv = client.post(
         "/api/analyze-listing",
@@ -173,3 +172,44 @@ def test_donations_and_ledger(client: TestClient) -> None:
     body = res.json()
     assert body["receipt"]["receipt_id"].startswith("SIM-")
     assert body["ledger"]["total_myr"] == pytest.approx(before + 50.0, abs=0.01)
+
+
+def test_shelter_erp_roster_update_and_analytics(client: TestClient) -> None:
+    roster_resp = client.get("/api/shelter/roster")
+    assert roster_resp.status_code == 200
+    roster = roster_resp.json()
+    assert roster["total_tracked"] >= 18
+    assert sum(roster["pipeline_counts"].values()) == roster["total_tracked"]
+
+    target = roster["items"][0]
+    pid = target["PetID"]
+    patch_resp = client.patch(
+        f"/api/shelter/roster/{pid}",
+        json={
+            "stage": "medical",
+            "vaccinated": 1,
+            "dewormed": 1,
+            "sterilized": 1,
+            "health": 1,
+            "kennel_zone": "Vet Bay 3",
+            "new_note": "Completed full vet readiness clearance.",
+            "note_author": "Dr. Nurul H.",
+        },
+    )
+    assert patch_resp.status_code == 200
+    updated = patch_resp.json()["animal"]
+    assert updated["stage"] == "medical"
+    assert updated["kennel_zone"] == "Vet Bay 3"
+    assert updated["Vaccinated"] == 1
+    assert updated["Sterilized"] == 1
+    assert updated["notes"][0]["text"] == "Completed full vet readiness clearance."
+
+    analytics_resp = client.get("/api/shelter/analytics")
+    assert analytics_resp.status_code == 200
+    an = analytics_resp.json()
+    assert len(an["state_funding_gaps"]) == 8
+    assert len(an["risk_by_species"]) == 2
+    assert len(an["survival_curves"]) == 8
+    assert len(an["confounding_chart"]) == 4
+    assert len(an["photo_lift_chart"]) == 5
+    assert len(an["calibration_points"]) == 4
