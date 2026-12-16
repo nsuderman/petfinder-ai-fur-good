@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeft,
   BarChart3,
   Camera,
   ClipboardCheck,
@@ -20,6 +21,7 @@ import { CommandCenter } from './components/CommandCenter';
 import { CommandPalette } from './components/CommandPalette';
 import { ModelEconomics } from './components/ModelEconomics';
 import { AnimatedNumber } from './components/MotionPrimitives';
+import { PublicLanding } from './components/PublicLanding';
 import { RescueTwinStudio } from './components/RescueTwinStudio';
 import { RescuerIntake } from './components/RescuerIntake';
 import { ShelterTracker } from './components/ShelterTracker';
@@ -50,23 +52,6 @@ const NAV_GROUPS: {
     ],
   },
   {
-    label: 'Fundraising',
-    items: [
-      {
-        id: 'runway',
-        label: 'Sponsor Runway',
-        subtitle: 'Calibrated survival-priced micro-sponsorships',
-        icon: HeartHandshake,
-      },
-      {
-        id: 'twin',
-        label: 'Rescue Twin Studio',
-        subtitle: 'Visual doppelgänger match & keepsake card',
-        icon: Camera,
-      },
-    ],
-  },
-  {
     label: 'Shelter Ops ERP',
     items: [
       {
@@ -84,6 +69,23 @@ const NAV_GROUPS: {
     ],
   },
   {
+    label: 'Fundraising',
+    items: [
+      {
+        id: 'runway',
+        label: 'Sponsor Runway',
+        subtitle: 'Calibrated survival-priced micro-sponsorships',
+        icon: HeartHandshake,
+      },
+      {
+        id: 'twin',
+        label: 'Rescue Twin Studio',
+        subtitle: 'Visual doppelgänger match & keepsake card',
+        icon: Camera,
+      },
+    ],
+  },
+  {
     label: 'Intelligence',
     items: [
       {
@@ -96,7 +98,14 @@ const NAV_GROUPS: {
   },
 ];
 
+function isPortalPath(): boolean {
+  return window.location.pathname.startsWith('/portal');
+}
+
 export function App() {
+  const [surface, setSurface] = useState<'public' | 'portal'>(() =>
+    isPortalPath() ? 'portal' : 'public',
+  );
   const [tab, setTab] = useState<AppTab>('command');
   const [currency, setCurrency] = useState<Currency>('MYR');
   const [theme, setTheme] = useState<ThemeMode>('light');
@@ -117,15 +126,40 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const onPop = () => {
+      setSurface(isPortalPath() ? 'portal' : 'public');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPaletteOpen((v) => !v);
+        if (surface === 'portal') setPaletteOpen((v) => !v);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [surface]);
+
+  const goToPortal = (initialTab: AppTab = 'command') => {
+    setTab(initialTab);
+    setSurface('portal');
+    if (!window.location.pathname.startsWith('/portal')) {
+      window.history.pushState({}, '', '/portal');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goToPublic = () => {
+    setSurface('public');
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleDonated = (_receipt: DonationReceipt, nextLedger: LedgerSummary) => {
     setLedger(nextLedger);
@@ -152,14 +186,22 @@ export function App() {
             <PawPrint className="h-4 w-4 text-[#F95738]" />
           </div>
           <div>
-            <div className="font-display text-sm font-bold leading-none">UntilHome</div>
+            <div className="font-display text-sm font-bold leading-none">UntilHome ERP</div>
             <div className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              Rescue Twin · AI Fur Good
+              Internal Shelter Console
             </div>
           </div>
         </div>
 
-        <div className="mt-6 space-y-5">
+        <button
+          type="button"
+          onClick={goToPublic}
+          className="studio-subtle mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition hover:border-[var(--border-strong)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Public Donor Site (/)
+        </button>
+
+        <div className="mt-5 space-y-4">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
               <div
@@ -235,191 +277,211 @@ export function App() {
   );
 
   return (
-    <div className="bg-dot-grid flex min-h-screen">
-      {/* Fixed Left Desktop Sidebar */}
-      <aside
-        className="sticky top-0 hidden h-screen w-[236px] shrink-0 border-r lg:block"
-        style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-      >
-        {sidebarBody}
-      </aside>
-
-      {/* Mobile Slide-Out Sidebar */}
-      <AnimatePresence>
-        {mobileNavOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setMobileNavOpen(false)}
-            className="fixed inset-0 z-50 bg-black/50 lg:hidden"
+    <>
+      {surface === 'public' ? (
+        <PublicLanding
+          currency={currency}
+          theme={theme}
+          options={options}
+          ledger={ledger}
+          refreshKey={refreshKey}
+          onChangeCurrency={setCurrency}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onSelectPet={(id) => setActivePetId(id)}
+          onDonated={handleDonated}
+          onEnterPortal={goToPortal}
+        />
+      ) : (
+        <div className="bg-dot-grid flex min-h-screen">
+          <aside
+            className="sticky top-0 hidden h-screen w-[236px] shrink-0 border-r lg:block"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
           >
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 340, damping: 32 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative h-full w-64 border-r"
+            {sidebarBody}
+          </aside>
+
+          <AnimatePresence>
+            {mobileNavOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setMobileNavOpen(false)}
+                className="fixed inset-0 z-50 bg-black/50 lg:hidden"
+              >
+                <motion.aside
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '-100%' }}
+                  transition={{ type: 'spring', stiffness: 340, damping: 32 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative h-full w-64 border-r"
+                  style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="studio-subtle absolute right-3 top-3 rounded-lg p-1.5"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                  {sidebarBody}
+                </motion.aside>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header
+              className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md sm:px-6"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
+              <div className="flex min-w-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(true)}
+                  className="studio-subtle rounded-lg p-1.5 lg:hidden"
+                  aria-label="Open menu"
+                >
+                  <Menu className="h-4 w-4" />
+                </button>
+                <div className="min-w-0">
+                  <h1 className="truncate font-display text-sm font-semibold sm:text-base">
+                    {activeMeta.label}
+                  </h1>
+                  <p
+                    className="hidden truncate text-[11px] sm:block"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {activeMeta.subtitle}
+                  </p>
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setMobileNavOpen(false)}
-                className="studio-subtle absolute right-3 top-3 rounded-lg p-1.5"
+                onClick={() => setPaletteOpen(true)}
+                className="studio-subtle hidden items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition hover:border-[var(--border-strong)] md:inline-flex"
+                style={{ color: 'var(--text-muted)' }}
               >
-                <X className="h-4 w-4" />
-              </button>
-              {sidebarBody}
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Single-Row Top Bar */}
-        <header
-          className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md sm:px-6"
-          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(true)}
-              className="studio-subtle rounded-lg p-1.5 lg:hidden"
-              aria-label="Open menu"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-sm font-semibold sm:text-base">
-                {activeMeta.label}
-              </h1>
-              <p className="hidden truncate text-[11px] sm:block" style={{ color: 'var(--text-muted)' }}>
-                {activeMeta.subtitle}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            className="studio-subtle hidden items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition hover:border-[var(--border-strong)] md:inline-flex"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            <Search className="h-3.5 w-3.5" />
-            <span>Quick search pets or views...</span>
-            <kbd
-              className="font-mono-num rounded border px-1.5 py-0.5 text-[10px]"
-              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}
-            >
-              ⌘K
-            </kbd>
-          </button>
-
-          <div className="flex shrink-0 items-center gap-2">
-            {ledger && (
-              <div className="studio-subtle hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:inline-flex">
-                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                <span style={{ color: 'var(--text-muted)' }}>Raised:</span>
-                <strong className="text-[#10B981]">
-                  <AnimatedNumber
-                    value={raisedDisplay}
-                    decimals={2}
-                    prefix={currency === 'USD' ? '$' : 'RM '}
-                  />
-                </strong>
-              </div>
-            )}
-
-            <div className="studio-subtle inline-flex rounded-xl p-0.5 text-[11px] font-semibold">
-              {(['MYR', 'USD'] as Currency[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCurrency(c)}
-                  className={`rounded-lg px-2 py-1 transition ${
-                    currency === c ? 'bg-[var(--bg-card)] shadow-2xs' : 'opacity-65'
-                  }`}
+                <Search className="h-3.5 w-3.5" />
+                <span>Quick search pets or views...</span>
+                <kbd
+                  className="font-mono-num rounded border px-1.5 py-0.5 text-[10px]"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}
                 >
-                  {c}
+                  ⌘K
+                </kbd>
+              </button>
+
+              <div className="flex shrink-0 items-center gap-2">
+                {ledger && (
+                  <div className="studio-subtle hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:inline-flex">
+                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                    <span style={{ color: 'var(--text-muted)' }}>Raised:</span>
+                    <strong className="text-[#10B981]">
+                      <AnimatedNumber
+                        value={raisedDisplay}
+                        decimals={2}
+                        prefix={currency === 'USD' ? '$' : 'RM '}
+                      />
+                    </strong>
+                  </div>
+                )}
+
+                <div className="studio-subtle inline-flex rounded-xl p-0.5 text-[11px] font-semibold">
+                  {(['MYR', 'USD'] as Currency[]).map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCurrency(c)}
+                      className={`rounded-lg px-2 py-1 transition ${
+                        currency === c ? 'bg-[var(--bg-card)] shadow-2xs' : 'opacity-65'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                  className="studio-subtle rounded-xl p-2 transition hover:border-[var(--border-strong)]"
+                  aria-label="Toggle Light/Dark theme"
+                  title="Toggle Light / Dark theme"
+                >
+                  {theme === 'light' ? (
+                    <Moon className="h-3.5 w-3.5" />
+                  ) : (
+                    <Sun className="h-3.5 w-3.5" />
+                  )}
                 </button>
-              ))}
-            </div>
+              </div>
+            </header>
 
-            <button
-              type="button"
-              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              className="studio-subtle rounded-xl p-2 transition hover:border-[var(--border-strong)]"
-              aria-label="Toggle Light/Dark theme"
-              title="Toggle Light / Dark theme"
-            >
-              {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            </button>
+            <main className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-6 sm:px-6">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                >
+                  {tab === 'command' && (
+                    <CommandCenter
+                      currency={currency}
+                      ledger={ledger}
+                      refreshKey={refreshKey}
+                      onNavigate={setTab}
+                      onSelectPet={(id) => setActivePetId(id)}
+                    />
+                  )}
+                  {tab === 'runway' && (
+                    <SponsorRunway
+                      currency={currency}
+                      states={options?.states ?? []}
+                      refreshKey={refreshKey}
+                      onSelectPet={(id) => setActivePetId(id)}
+                    />
+                  )}
+                  {tab === 'twin' && (
+                    <RescueTwinStudio
+                      currency={currency}
+                      onSponsorPet={(id) => setActivePetId(id)}
+                      onDonated={handleDonated}
+                    />
+                  )}
+                  {tab === 'tracker' && (
+                    <ShelterTracker
+                      currency={currency}
+                      refreshKey={refreshKey}
+                      onSponsorPet={(id) => setActivePetId(id)}
+                      onGoToIntake={() => setTab('intake')}
+                    />
+                  )}
+                  {tab === 'intake' && (
+                    <RescuerIntake
+                      currency={currency}
+                      options={options}
+                      onPublished={handlePublished}
+                    />
+                  )}
+                  {tab === 'economics' && <ModelEconomics currency={currency} ledger={ledger} />}
+                </motion.div>
+              </AnimatePresence>
+            </main>
           </div>
-        </header>
 
-        <main className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-6 sm:px-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={tab}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.14, ease: 'easeOut' }}
-            >
-              {tab === 'command' && (
-                <CommandCenter
-                  currency={currency}
-                  ledger={ledger}
-                  refreshKey={refreshKey}
-                  onNavigate={setTab}
-                  onSelectPet={(id) => setActivePetId(id)}
-                />
-              )}
-              {tab === 'runway' && (
-                <SponsorRunway
-                  currency={currency}
-                  states={options?.states ?? []}
-                  refreshKey={refreshKey}
-                  onSelectPet={(id) => setActivePetId(id)}
-                />
-              )}
-              {tab === 'twin' && (
-                <RescueTwinStudio
-                  currency={currency}
-                  onSponsorPet={(id) => setActivePetId(id)}
-                  onDonated={handleDonated}
-                />
-              )}
-              {tab === 'tracker' && (
-                <ShelterTracker
-                  currency={currency}
-                  refreshKey={refreshKey}
-                  onSponsorPet={(id) => setActivePetId(id)}
-                  onGoToIntake={() => setTab('intake')}
-                />
-              )}
-              {tab === 'intake' && (
-                <RescuerIntake
-                  currency={currency}
-                  options={options}
-                  onPublished={handlePublished}
-                />
-              )}
-              {tab === 'economics' && <ModelEconomics currency={currency} ledger={ledger} />}
-            </motion.div>
-          </AnimatePresence>
-        </main>
-      </div>
-
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onNavigate={setTab}
-        onSponsorPet={(id) => setActivePetId(id)}
-      />
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onNavigate={setTab}
+            onSponsorPet={(id) => setActivePetId(id)}
+          />
+        </div>
+      )}
 
       <SponsorModal
         petId={activePetId}
@@ -427,7 +489,7 @@ export function App() {
         onClose={() => setActivePetId(null)}
         onDonated={handleDonated}
       />
-    </div>
+    </>
   );
 }
 
