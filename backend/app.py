@@ -375,6 +375,12 @@ def api_pets(
     }
 
 
+_BAD_NAME_PATTERN = (
+    r"No |Unnamed|Friend #|30 Cats|Stray|To Be Named|TBA|TBC|Adopt|Please|Urgent|"
+    r"Rescued|Found|Puppy|Kitten|No Name|Unknown|Male|Female"
+)
+
+
 @app.get("/api/spotlight")
 def api_spotlight(request: Request) -> dict[str, Any]:
     """Return 4 photogenic high-need pets (Dogs & Cats) for the Command Center spotlight."""
@@ -385,8 +391,8 @@ def api_spotlight(request: Request) -> dict[str, Any]:
         (df["p_stay_gt_30"] >= 0.60)
         & (df["pawpularity_score"] >= 44.0)
         & (df["PhotoAmt"] >= 2)
-        & (df["Name"].str.len() >= 3)
-        & (~df["Name"].str.contains("No |Unnamed|Friend #|30 Cats|Stray", case=False, na=False))
+        & (df["Name"].str.len().between(3, 20))
+        & (~df["Name"].str.contains(_BAD_NAME_PATTERN, case=False, na=False))
         & (df["Description"].str.len() >= 60)
     ].sort_values(by="impact_score", ascending=False)
 
@@ -696,8 +702,8 @@ def _pick_duel_pair(eng: UntilHomeEngine, raised_map: dict[str, float]) -> dict[
     clean = df[
         (df["PhotoAmt"] >= 2)
         & (df["pawpularity_score"] >= 32.0)
-        & (df["Name"].str.len() >= 3)
-        & (~df["Name"].str.contains("No |Unnamed|Friend #|30 Cats|Stray", case=False, na=False))
+        & (df["Name"].str.len().between(3, 20))
+        & (~df["Name"].str.contains(_BAD_NAME_PATTERN, case=False, na=False))
         & (df["Description"].str.len() >= 40)
     ]
     species = random.choice(["Dog", "Cat"])

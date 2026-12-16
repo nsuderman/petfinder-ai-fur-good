@@ -1121,8 +1121,14 @@ def get_community_hub(gallery_cat: pd.DataFrame, db_path: Path = DEFAULT_DB_PATH
             & (df["p_stay_gt_30"] >= 0.60)
             & (df["pawpularity_score"] >= 45.0)
             & (df["PhotoAmt"] >= 2)
-            & (df["Name"].str.len() >= 3)
-            & (~df["Name"].str.contains("No |Unnamed|Friend #|30 Cats|Stray", case=False, na=False))
+            & (df["Name"].str.len().between(3, 20))
+            & (
+                ~df["Name"].str.contains(
+                    "No |Unnamed|Friend #|30 Cats|Stray|To Be Named|TBA|TBC|Adopt|Please|Urgent|Rescued|Found|Puppy|Kitten|No Name|Unknown|Male|Female",
+                    case=False,
+                    na=False,
+                )
+            )
         ].sort_values(by="impact_score", ascending=False)
         for _, row in fallback_df.head(4 - len(almost_funded)).iterrows():
             pid = str(row["PetID"])

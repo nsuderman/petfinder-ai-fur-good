@@ -127,6 +127,8 @@ export function CommunityArena({
   const votesUsed = voteResult?.session_votes_used ?? Math.min(streak, 15);
   const votesCap = voteResult?.session_votes_cap ?? 15;
   const maxSquadMyr = Math.max(100, ...(hub?.squad_standings.map((s) => s.total_myr) ?? [100]));
+  const freeMatchLabel = currency === 'USD' ? '$0.25' : 'RM 1.00';
+  const freeShortLabel = currency === 'USD' ? '$0.25' : 'RM 1';
 
   const badgeStyle = (tier: string) => {
     if (tier === 'legend') {
@@ -190,7 +192,7 @@ export function CommunityArena({
               className="absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs transition group-hover:scale-105"
               style={{ backgroundColor: 'var(--brand)' }}
             >
-              Tap to Unlock +RM 1
+              Tap to Unlock +{freeShortLabel}
             </div>
           )}
           {isWinner && (
@@ -198,7 +200,7 @@ export function CommunityArena({
               className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
               style={{ backgroundColor: 'var(--sage)' }}
             >
-              <Zap className="h-3 w-3" /> +{formatMoney(voteResult?.sponsor_match_myr ?? 1, currency)} Unlocked
+              <Zap className="h-3 w-3" /> +{freeMatchLabel} Added
             </div>
           )}
           <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between text-white">
@@ -246,12 +248,12 @@ export function CommunityArena({
               Vote to Feed: Which Photo Catches Your Eye?
             </h2>
             <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              Every verified human pick unlocks{' '}
+              Every verified human vote unlocks{' '}
               <strong style={{ color: 'var(--text-primary)' }}>
-                +{formatMoney(1, currency)}
+                +{freeMatchLabel}
               </strong>{' '}
-              from our Corporate Sponsor Match Pool straight into that pet&apos;s food bowl—at zero
-              cost to you.
+              from our Corporate Sponsor Match Pool for that pet&apos;s food bowl and helps shelters
+              pick stronger adoption photos—at zero cost to you.
             </p>
           </div>
 
@@ -323,23 +325,24 @@ export function CommunityArena({
                 <div>
                   <div className="text-sage flex items-center gap-2 text-xs font-bold">
                     <Sparkles className="h-4 w-4" />
-                    +{formatMoney(voteResult.sponsor_match_myr, currency)} Sponsor Match Unlocked for{' '}
-                    {voteResult.winner_name}!
+                    {voteResult.sponsor_match_myr > 0
+                      ? `You unlocked ${freeMatchLabel} toward ${voteResult.winner_name}'s food bowl!`
+                      : `Vote recorded for ${voteResult.winner_name}! (Session free match cap reached)`}
                   </div>
-                  <div className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                    Vision AI Score: Your pick{' '}
+                  <div className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                    Our photo AI rated {voteResult.winner_name}{' '}
                     <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
                       {Math.round(voteResult.winner_pawpularity)}/100
                     </strong>{' '}
-                    vs other{' '}
+                    vs{' '}
                     <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
                       {Math.round(voteResult.loser_pawpularity)}/100
                     </strong>{' '}
-                    ·{' '}
-                    <span className="text-sage font-semibold">
+                    —{' '}
+                    <span className="text-sage font-medium">
                       {voteResult.agreed_with_ai
-                        ? 'Matched Vision AI appeal!'
-                        : 'Great eye—helping shelters spot hidden gems!'}
+                        ? 'you agreed with our AI, confirming strong adoption photos for shelters.'
+                        : 'you spotted a hidden gem our AI missed—your vote helps shelters pick better adoption photos.'}
                     </span>
                   </div>
                 </div>
@@ -350,14 +353,14 @@ export function CommunityArena({
                     onClick={() => onSelectPet(voteResult.winner_pet_id, 25)}
                     className="btn-brand inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-xs transition"
                   >
-                    <Heart className="h-3.5 w-3.5" /> Sponsor {voteResult.winner_name} +RM 25
+                    <Heart className="h-3.5 w-3.5" /> Sponsor {voteResult.winner_name} ({formatMoney(25, currency)})
                   </button>
                   <button
                     type="button"
                     onClick={handleNextFaceOff}
                     className="btn-ink inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition hover:opacity-90"
                   >
-                    Next Face-Off <ArrowRight className="h-3.5 w-3.5" />
+                    Vote on Next Pair <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
