@@ -120,7 +120,7 @@ export function EvilGlowingSurvivalChart({
           <Area
             type="monotone"
             dataKey="urgent_pct"
-            name="Urgent Runway"
+            name="Long-Stay Cohort (% Waiting)"
             stroke="#F95738"
             strokeWidth={2.5}
             fill={`url(#${hatchId})`}
@@ -132,7 +132,7 @@ export function EvilGlowingSurvivalChart({
           <Area
             type="monotone"
             dataKey="moderate_pct"
-            name="Elevated Cohort"
+            name="Moderate Wait (% Waiting)"
             stroke="#F59E0B"
             strokeWidth={1.8}
             strokeDasharray="4 4"
@@ -143,7 +143,7 @@ export function EvilGlowingSurvivalChart({
           <Area
             type="monotone"
             dataKey="fast_pct"
-            name="Fast Mover"
+            name="Fast Adoption (% Waiting)"
             stroke="#10B981"
             strokeWidth={2}
             fill={`url(#grad-${uid})`}
@@ -424,7 +424,7 @@ export function EvilPetSurvivalBurnChart({
                   <div className="font-mono-num mb-1 opacity-70">{label}</div>
                   {payload.map((p, idx) => (
                     <div key={idx} className="flex justify-between gap-3">
-                      <span>{p.dataKey === 'stayPct' ? 'Est. Waiting' : 'Care Burn'}</span>
+                      <span>{p.dataKey === 'stayPct' ? 'Still Waiting for Home' : 'Est. Care Cost'}</span>
                       <strong className="font-mono-num">
                         {p.dataKey === 'stayPct' ? `${p.value}%` : `${sym}${p.value}`}
                       </strong>

@@ -83,7 +83,7 @@ export function SponsorRunway({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold">
-              Survival-Priced Care Sponsorships
+              Wait-Time Priced Care Sponsorships
             </h2>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
               {total.toLocaleString()} calibrated shelter listings ranked by long-stay urgency &amp;

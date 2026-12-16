@@ -656,7 +656,7 @@ export function PublicLanding({
           <div className="grid gap-5 lg:grid-cols-12">
             <SpotlightCard className="p-5 lg:col-span-4">
               <div className="text-xs font-semibold text-[#10B981]">
-                01 · Why Survival Runway Pricing Works
+                01 · Why Wait-Time Runway Pricing Works
               </div>
               <h3 className="mt-1 font-display text-lg font-semibold">
                 120-Day Wait Divergence
@@ -664,7 +664,7 @@ export function PublicLanding({
               <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 Validated on 5-fold <code className="font-mono-num">RescuerID</code>-grouped splits
                 (0 leakage, ECE <code className="font-mono-num">0.0054</code>). Urgent pets stay 3×
-                longer—our ranking focuses donor RM where bowls burn longest.
+                longer—our ranking focuses donor RM where food and shelter costs add up most.
               </p>
               <div className="mt-3">
                 {analytics ? (

@@ -185,7 +185,7 @@ export function CommandCenter({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#F95738]">
-                <Sparkles className="h-3.5 w-3.5" /> Calibrated Survival Engine (Model 1)
+                <Sparkles className="h-3.5 w-3.5" /> Calibrated Wait-Time Engine (Model 1)
               </div>
               <h2 className="mt-1 font-display text-xl font-semibold">
                 120-Day Shelter Stay &amp; Runway Cohorts

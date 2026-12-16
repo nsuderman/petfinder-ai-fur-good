@@ -299,9 +299,17 @@ export function SponsorModal({
 
             <div className="studio-subtle mt-5 rounded-xl p-4">
               <div className="mb-1 flex items-center justify-between text-xs font-semibold">
-                <span>120-Day Survival Probability &amp; Care Burn</span>
+                <span>120-Day Shelter Wait Forecast &amp; Est. Care Cost</span>
                 <span className="font-mono-num" style={{ color: 'var(--text-muted)' }}>
                   Expected ~{detail.runway.expected_days} days
+                </span>
+              </div>
+              <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#10B981]" /> % Still Waiting for Adoption
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#F95738]" /> Est. Cumulative Care Cost
                 </span>
               </div>
               <SurvivalBurnChart

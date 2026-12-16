@@ -300,9 +300,17 @@ export function AnimalDossierDrawer({
 
               <div className="studio-card p-4">
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="font-semibold">120-Day Survival &amp; Cumulative Care Burn</span>
+                  <span className="font-semibold">120-Day Shelter Wait Forecast &amp; Est. Care Cost</span>
                   <span className="font-mono-num" style={{ color: 'var(--text-muted)' }}>
                     Est. {Math.round(animal.days_low)}–{Math.round(animal.days_high)}d
+                  </span>
+                </div>
+                <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#10B981]" /> % Still Waiting for Home
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#F95738]" /> Est. Cumulative Care Cost
                   </span>
                 </div>
                 <SurvivalBurnChart

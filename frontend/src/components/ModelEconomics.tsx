@@ -232,7 +232,7 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
           {analytics && (
             <div className="studio-subtle mt-5 rounded-xl p-4">
               <div className="mb-1 text-xs font-semibold">
-                14,652-Pet Cohort Survival Curves (Day 0–120)
+                14,652-Pet Adoption Wait Curves (Day 0–120)
               </div>
               <EvilGlowingSurvivalChart data={analytics.survival_curves} height={155} />
             </div>

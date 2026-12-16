@@ -74,7 +74,7 @@ const NAV_GROUPS: {
       {
         id: 'runway',
         label: 'Sponsor Runway',
-        subtitle: 'Calibrated survival-priced micro-sponsorships',
+        subtitle: 'Calibrated wait-time micro-sponsorships',
         icon: HeartHandshake,
       },
       {
