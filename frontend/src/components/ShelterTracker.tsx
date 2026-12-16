@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react';
-import {
-  ArrowRight,
-  Kanban,
-  Search,
-  Stethoscope,
-  TableProperties,
-} from 'lucide-react';
-import { fetchShelterRoster, formatAge, formatMoney, updateShelterAnimal } from '../api';
+import { ArrowRight, Kanban, Search, Stethoscope, TableProperties } from 'lucide-react';
+import { fetchShelterRoster, formatAge, formatMoney, formatStayPct, updateShelterAnimal } from '../api';
 import type { Currency, RosterResponse, ShelterAnimal, ShelterStage } from '../types';
 import { AnimalDossierDrawer } from './AnimalDossierDrawer';
 import { AnimatedNumber, SpotlightCard } from './MotionPrimitives';
 
 const COLUMNS: { id: ShelterStage; label: string; dot: string }[] = [
-  { id: 'intake', label: 'Intake', dot: 'bg-[#5E564C]' },
-  { id: 'medical', label: 'Vet Readiness', dot: 'bg-[#C7821A]' },
-  { id: 'fundraising', label: 'Active Runway', dot: 'bg-[#D95D39]' },
-  { id: 'funded', label: 'Funded', dot: 'bg-[#1F6F5C]' },
-  { id: 'adopted', label: 'Adopted', dot: 'bg-[#1F1C18]' },
+  { id: 'intake', label: 'Intake', dot: 'bg-[#71717A]' },
+  { id: 'medical', label: 'Vet Readiness', dot: 'bg-[#F59E0B]' },
+  { id: 'fundraising', label: 'Active Runway', dot: 'bg-[#F95738]' },
+  { id: 'funded', label: 'Funded', dot: 'bg-[#10B981]' },
+  { id: 'adopted', label: 'Adopted', dot: 'bg-[#0EA5E9]' },
 ];
 
 const NEXT_STAGE: Record<ShelterStage, ShelterStage | null> = {
@@ -95,34 +89,46 @@ export function ShelterTracker({
       {/* Top KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SpotlightCard className="p-4">
-          <div className="text-xs font-medium text-[#5E564C]">Active Animals Tracked</div>
-          <div className="mt-1 text-2xl font-semibold text-[#1F1C18]">
+          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+            Active Animals Tracked
+          </div>
+          <div className="mt-1 text-2xl font-semibold">
             <AnimatedNumber value={roster?.total_tracked ?? 0} />
           </div>
-          <div className="mt-1 text-[11px] text-[#5E564C]">
+          <div className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             Persisted in SQLite Shelter Ledger
           </div>
         </SpotlightCard>
         <SpotlightCard className="p-4">
-          <div className="text-xs font-medium text-[#5E564C]">Urgent Long-Stay (&ge;65% &gt;30d)</div>
-          <div className="mt-1 text-2xl font-semibold text-[#D95D39]">
+          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+            Urgent Long-Stay (&ge;65% &gt;30d)
+          </div>
+          <div className="mt-1 text-2xl font-semibold text-[#F95738]">
             <AnimatedNumber value={urgentCount} />
           </div>
-          <div className="mt-1 text-[11px] text-[#5E564C]">Prioritized for donor matching</div>
+          <div className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            Prioritized for donor matching
+          </div>
         </SpotlightCard>
         <SpotlightCard className="p-4">
-          <div className="text-xs font-medium text-[#5E564C]">Unmet Vet / Medical Care</div>
-          <div className="mt-1 text-2xl font-semibold text-[#C7821A]">
+          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+            Unmet Vet / Medical Care
+          </div>
+          <div className="mt-1 text-2xl font-semibold text-[#F59E0B]">
             <AnimatedNumber value={unmetVetCount} />
           </div>
-          <div className="mt-1 text-[11px] text-[#5E564C]">Click any card to update checklist</div>
+          <div className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            Click any card to update checklist
+          </div>
         </SpotlightCard>
         <SpotlightCard className="p-4">
-          <div className="text-xs font-medium text-[#5E564C]">Portfolio Care Runway Funded</div>
-          <div className="mt-1 text-2xl font-semibold text-[#1F6F5C]">
+          <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+            Portfolio Care Runway Funded
+          </div>
+          <div className="mt-1 text-2xl font-semibold text-[#10B981]">
             <AnimatedNumber value={fundedPct} decimals={1} suffix="%" />
           </div>
-          <div className="mt-1 font-mono-num text-[11px] text-[#5E564C]">
+          <div className="font-mono-num mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             {formatMoney(roster?.total_raised_myr ?? 0, currency)} of{' '}
             {formatMoney(roster?.total_budget_myr ?? 0, currency)}
           </div>
@@ -130,22 +136,25 @@ export function ShelterTracker({
       </div>
 
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7DFD3] bg-white p-4">
+      <div className="studio-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#5E564C]" />
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5"
+              style={{ color: 'var(--text-muted)' }}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter kennel, name, breed..."
-              className="rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#D95D39]"
+              className="studio-subtle rounded-xl py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#10B981]"
             />
           </div>
           <select
             value={species}
             onChange={(e) => setSpecies(e.target.value)}
-            className="rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-3 py-1.5 text-xs outline-none"
+            className="studio-subtle rounded-xl px-3 py-1.5 text-xs outline-none"
           >
             <option value="all">All Species</option>
             <option value="Dog">Dogs</option>
@@ -154,12 +163,12 @@ export function ShelterTracker({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] p-0.5 text-xs font-semibold">
+          <div className="studio-subtle inline-flex rounded-xl p-0.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setView('kanban')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                view === 'kanban' ? 'bg-[#1F1C18] text-white' : 'text-[#5E564C]'
+                view === 'kanban' ? 'bg-[var(--bg-card)] shadow-xs' : 'opacity-70'
               }`}
             >
               <Kanban className="h-3.5 w-3.5" /> Kanban Board
@@ -168,7 +177,7 @@ export function ShelterTracker({
               type="button"
               onClick={() => setView('table')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                view === 'table' ? 'bg-[#1F1C18] text-white' : 'text-[#5E564C]'
+                view === 'table' ? 'bg-[var(--bg-card)] shadow-xs' : 'opacity-70'
               }`}
             >
               <TableProperties className="h-3.5 w-3.5" /> Roster Table
@@ -177,7 +186,7 @@ export function ShelterTracker({
           <button
             type="button"
             onClick={onGoToIntake}
-            className="rounded-xl bg-[#D95D39] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#C14D2B]"
+            className="rounded-xl bg-[#F95738] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
           >
             + New AI Intake
           </button>
@@ -185,22 +194,22 @@ export function ShelterTracker({
       </div>
 
       {loading && !roster ? (
-        <div className="h-80 animate-pulse rounded-2xl border border-[#E7DFD3] bg-white/70" />
+        <div className="studio-card h-80 animate-pulse" />
       ) : view === 'kanban' ? (
         <div className="grid gap-4 lg:grid-cols-5">
           {COLUMNS.map((col) => {
             const colItems = items.filter((a) => a.stage === col.id);
             return (
-              <div
-                key={col.id}
-                className="flex flex-col rounded-2xl border border-[#E7DFD3] bg-[#F5F0E6]/75 p-3"
-              >
+              <div key={col.id} className="studio-subtle flex flex-col rounded-2xl p-3">
                 <div className="mb-3 flex items-center justify-between px-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#1F1C18]">
+                  <div className="flex items-center gap-2 text-xs font-semibold">
                     <span className={`h-2 w-2 rounded-full ${col.dot}`} />
                     {col.label}
                   </div>
-                  <span className="font-mono-num rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#5E564C]">
+                  <span
+                    className="font-mono-num rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                    style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
+                  >
                     {colItems.length}
                   </span>
                 </div>
@@ -216,7 +225,7 @@ export function ShelterTracker({
                       <div
                         key={pet.PetID}
                         onClick={() => setSelected(pet)}
-                        className="cursor-pointer rounded-xl border border-[#E7DFD3] bg-white p-3 transition hover:-translate-y-0.5 hover:border-[#D95D39]/50 hover:shadow-sm"
+                        className="studio-card cursor-pointer p-3 transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-sm"
                       >
                         <div className="flex items-center gap-2.5">
                           <img
@@ -225,10 +234,11 @@ export function ShelterTracker({
                             className="h-11 w-11 shrink-0 rounded-lg object-cover"
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-xs font-semibold text-[#1F1C18]">
-                              {pet.Name}
-                            </div>
-                            <div className="truncate text-[10px] text-[#5E564C]">
+                            <div className="truncate text-xs font-semibold">{pet.Name}</div>
+                            <div
+                              className="truncate text-[10px]"
+                              style={{ color: 'var(--text-muted)' }}
+                            >
                               {pet.Type} · {formatAge(pet.Age)} · {pet.kennel_zone}
                             </div>
                           </div>
@@ -238,30 +248,33 @@ export function ShelterTracker({
                           <span
                             className={`font-mono-num rounded-md px-1.5 py-0.5 font-semibold ${
                               pet.risk_tier === 'urgent'
-                                ? 'bg-[#D95D39]/12 text-[#D95D39]'
-                                : 'bg-[#FAF7F2] text-[#5E564C]'
+                                ? 'bg-[#F95738]/12 text-[#F95738]'
+                                : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
                             }`}
                           >
-                            {Math.round(pet.p_stay_gt_30 * 100)}% &gt;30d
+                            {formatStayPct(pet.p_stay_gt_30)} &gt;30d
                           </span>
                           {needsVet && (
-                            <span className="inline-flex items-center gap-0.5 text-[#C7821A]">
+                            <span className="inline-flex items-center gap-0.5 text-[#F59E0B]">
                               <Stethoscope className="h-3 w-3" /> Vet
                             </span>
                           )}
-                          <span className="font-mono-num text-[#1F6F5C]">
+                          <span className="font-mono-num text-[#10B981]">
                             {formatMoney(pet.care_budget_myr, currency)}
                           </span>
                         </div>
 
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EFE8DC]">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                           <div
-                            className="h-full rounded-full bg-[#1F6F5C]"
+                            className="h-full rounded-full bg-[#10B981]"
                             style={{ width: `${Math.max(4, pct)}%` }}
                           />
                         </div>
 
-                        <div className="mt-2 flex items-center justify-between text-[10px] text-[#5E564C]">
+                        <div
+                          className="mt-2 flex items-center justify-between text-[10px]"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
                           <span className="truncate">{pet.assigned_staff}</span>
                           {NEXT_STAGE[pet.stage] && (
                             <button
@@ -270,7 +283,8 @@ export function ShelterTracker({
                                 e.stopPropagation();
                                 handleQuickAdvance(pet);
                               }}
-                              className="inline-flex items-center gap-0.5 rounded-md border border-[#E7DFD3] px-1.5 py-0.5 font-semibold text-[#1F1C18] hover:bg-[#FAF7F2]"
+                              className="studio-subtle inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-semibold hover:border-[var(--border-strong)]"
+                              style={{ color: 'var(--text-primary)' }}
                               title={`Move to ${NEXT_STAGE[pet.stage]}`}
                             >
                               Next <ArrowRight className="h-2.5 w-2.5" />
@@ -286,10 +300,17 @@ export function ShelterTracker({
           })}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#E7DFD3] bg-white">
+        <div className="studio-card overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E7DFD3] bg-[#FAF7F2] text-[#5E564C]">
+              <tr
+                className="border-b"
+                style={{
+                  borderColor: 'var(--border)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-muted)',
+                }}
+              >
                 <th className="px-4 py-3">Animal</th>
                 <th className="px-4 py-3">Stage</th>
                 <th className="px-4 py-3">Kennel / Staff</th>
@@ -299,12 +320,12 @@ export function ShelterTracker({
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFE8DC]">
+            <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
               {items.map((pet) => (
                 <tr
                   key={pet.PetID}
                   onClick={() => setSelected(pet)}
-                  className="cursor-pointer hover:bg-[#FAF7F2]/80"
+                  className="cursor-pointer transition hover:bg-[var(--bg-subtle)]"
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
@@ -314,29 +335,31 @@ export function ShelterTracker({
                         className="h-9 w-9 rounded-lg object-cover"
                       />
                       <div>
-                        <div className="font-semibold text-[#1F1C18]">{pet.Name}</div>
-                        <div className="text-[11px] text-[#5E564C]">
+                        <div className="font-semibold">{pet.Name}</div>
+                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                           {pet.Type} · {pet.BreedName} · {formatAge(pet.Age)}
                         </div>
                       </div>
                     </div>
                   </td>
                   <td className="px-4 py-3 capitalize">
-                    <span className="rounded-full border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-semibold">
+                    <span className="studio-subtle rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
                       {pet.stage}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-[#5E564C]">
-                    <div className="font-medium text-[#1F1C18]">{pet.kennel_zone}</div>
-                    <div className="text-[11px]">{pet.assigned_staff}</div>
+                  <td className="px-4 py-3">
+                    <div className="font-medium">{pet.kennel_zone}</div>
+                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {pet.assigned_staff}
+                    </div>
                   </td>
-                  <td className="font-mono-num px-4 py-3 text-right font-semibold text-[#D95D39]">
-                    {Math.round(pet.p_stay_gt_30 * 100)}%
+                  <td className="font-mono-num px-4 py-3 text-right font-semibold text-[#F95738]">
+                    {formatStayPct(pet.p_stay_gt_30)}
                   </td>
-                  <td className="font-mono-num px-4 py-3 text-right text-[#1F1C18]">
+                  <td className="font-mono-num px-4 py-3 text-right">
                     {Math.round(pet.pawpularity_score)}
                   </td>
-                  <td className="font-mono-num px-4 py-3 text-right text-[#1F6F5C]">
+                  <td className="font-mono-num px-4 py-3 text-right text-[#10B981]">
                     {formatMoney(pet.raised_myr, currency)} /{' '}
                     {formatMoney(pet.care_budget_myr, currency)}
                   </td>
@@ -347,7 +370,7 @@ export function ShelterTracker({
                         e.stopPropagation();
                         setSelected(pet);
                       }}
-                      className="rounded-lg border border-[#E7DFD3] px-2.5 py-1 text-[11px] font-semibold hover:border-[#1F1C18]"
+                      className="studio-subtle rounded-lg px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--border-strong)]"
                     >
                       Dossier
                     </button>

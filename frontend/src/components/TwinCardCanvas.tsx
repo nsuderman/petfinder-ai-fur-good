@@ -48,20 +48,18 @@ export function TwinCardCanvas({
         canvas.width = W;
         canvas.height = H;
 
-        // Warm editorial background
-        ctx.fillStyle = '#FAF7F2';
+        ctx.fillStyle = '#09090B';
         ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = '#E7DFD3';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#27272A';
+        ctx.lineWidth = 3;
         ctx.strokeRect(14, 14, W - 28, H - 28);
 
-        // Header
-        ctx.fillStyle = '#1F6F5C';
-        ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#10B981';
+        ctx.font = '600 13px "Inter", sans-serif';
         ctx.fillText('UNTILHOME · RESCUE TWIN KEEPSAKE', 42, 54);
 
-        ctx.fillStyle = '#1F1C18';
-        ctx.font = '600 28px Georgia, serif';
+        ctx.fillStyle = '#FAFAFA';
+        ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`Meet ${twin.Name} — ${twin.match_pct}% Visual Match`, 42, 92);
 
         const drawCover = (img: HTMLImageElement, x: number, y: number, w: number, h: number) => {
@@ -74,7 +72,7 @@ export function TwinCardCanvas({
           const dh = img.height * scale;
           ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
           ctx.restore();
-          ctx.strokeStyle = '#E7DFD3';
+          ctx.strokeStyle = '#27272A';
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.roundRect(x, y, w, h, 16);
@@ -84,8 +82,7 @@ export function TwinCardCanvas({
         drawCover(uImg, 42, 120, 380, 290);
         drawCover(tImg, 478, 120, 380, 290);
 
-        // Center match badge
-        ctx.fillStyle = '#D95D39';
+        ctx.fillStyle = '#F95738';
         ctx.beginPath();
         ctx.arc(450, 265, 34, 0, Math.PI * 2);
         ctx.fill();
@@ -95,9 +92,8 @@ export function TwinCardCanvas({
         ctx.fillText(`${Math.round(twin.match_pct)}%`, 450, 271);
         ctx.textAlign = 'left';
 
-        // Captions
-        ctx.fillStyle = '#5E564C';
-        ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '600 13px "Inter", sans-serif';
         ctx.fillText('YOUR PET', 42, 438);
         ctx.fillText(
           `RESCUE TWIN · ${twin.Name.toUpperCase()} (${twin.BreedName}, ${formatAge(twin.Age)})`,
@@ -105,8 +101,8 @@ export function TwinCardCanvas({
           438,
         );
 
-        ctx.fillStyle = '#1F1C18';
-        ctx.font = '500 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#FAFAFA';
+        ctx.font = '500 13px "Inter", sans-serif';
         ctx.fillText(
           `Est. shelter wait: ${Math.round(twin.days_low)}–${Math.round(twin.days_high)} days · Location: ${twin.StateName}, Malaysia`,
           42,
@@ -117,8 +113,8 @@ export function TwinCardCanvas({
           ctx.save();
           ctx.translate(W / 2, H / 2);
           ctx.rotate(-0.22);
-          ctx.fillStyle = 'rgba(31, 28, 24, 0.22)';
-          ctx.font = '700 42px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.font = '700 38px "Inter", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('PREVIEW · SPONSOR RM 12 TO UNLOCK', 0, 12);
           ctx.restore();
@@ -157,13 +153,13 @@ export function TwinCardCanvas({
   };
 
   return (
-    <div className="rounded-2xl border border-[#E7DFD3] bg-white p-5">
+    <div className="studio-card p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="font-display text-lg font-semibold text-[#1F1C18]">
+          <h4 className="font-display text-lg font-semibold">
             Shareable Rescue Twin Keepsake Card
           </h4>
-          <p className="text-xs text-[#5E564C]">
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
             Unlock high-res watermark-free PNG for a {formatMoney(12, currency)} micro-donation to{' '}
             {twin.Name}.
           </p>
@@ -173,7 +169,7 @@ export function TwinCardCanvas({
             type="button"
             disabled={purchasing}
             onClick={handleUnlock}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#D95D39] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#C14D2B] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#F95738] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
           >
             {purchasing ? (
               'Processing Sandbox Pledge...'
@@ -187,7 +183,7 @@ export function TwinCardCanvas({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1F6F5C] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#185849]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
           >
             <Download className="h-3.5 w-3.5" /> Download Keepsake PNG
           </button>
@@ -195,7 +191,7 @@ export function TwinCardCanvas({
       </div>
 
       {receiptId && (
-        <div className="mb-3 inline-flex items-center gap-1.5 rounded-lg bg-[#1F6F5C]/10 px-3 py-1 text-xs font-medium text-[#1F6F5C]">
+        <div className="mb-3 inline-flex items-center gap-1.5 rounded-lg bg-[#10B981]/12 px-3 py-1 text-xs font-medium text-[#10B981]">
           <Sparkles className="h-3.5 w-3.5" /> Unlocked! Simulated Receipt #{receiptId} recorded to{' '}
           {twin.Name}&apos;s fund.
         </div>
@@ -203,7 +199,8 @@ export function TwinCardCanvas({
 
       <canvas
         ref={canvasRef}
-        className="w-full rounded-xl border border-[#EFE8DC] bg-[#FAF7F2]"
+        className="w-full rounded-xl border"
+        style={{ borderColor: 'var(--border)' }}
       />
     </div>
   );

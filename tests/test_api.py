@@ -58,6 +58,13 @@ def test_pets_filtering_and_safe_image(client: TestClient) -> None:
     bad_resp = client.get("/api/pet-image/..%2Fetc%2Fpasswd")
     assert bad_resp.status_code == 404
 
+    spot_resp = client.get("/api/spotlight")
+    assert spot_resp.status_code == 200
+    spot = spot_resp.json()["items"]
+    assert len(spot) == 4
+    assert any(p["Type"] == "Dog" for p in spot)
+    assert any(p["Type"] == "Cat" for p in spot)
+
 
 def test_find_twin_dog_ood_and_corrupt(client: TestClient) -> None:
     dog_bytes = (RAW_IMAGES / "3422e4906-1.jpg").read_bytes()

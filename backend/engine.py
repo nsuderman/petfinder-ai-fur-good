@@ -259,10 +259,15 @@ class UntilHomeEngine:
         self.gallery_emb = np.load(ARTIFACTS_DIR / "rescue_twin_embeddings.npy").astype(np.float32)
         self.gallery_cat = pd.read_parquet(ARTIFACTS_DIR / "rescue_twin_catalog.parquet")
 
-        # Risk tier labels for fast filtering
+        # Risk tier labels & smart impact+clarity score for fast filtering
         p30 = self.gallery_cat["p_stay_gt_30"].to_numpy()
+        paw = self.gallery_cat["pawpularity_score"].to_numpy()
+        photos = self.gallery_cat["PhotoAmt"].to_numpy()
         self.gallery_cat["risk_tier"] = np.where(
             p30 >= 0.65, "urgent", np.where(p30 >= 0.42, "moderate", "fast")
+        )
+        self.gallery_cat["impact_score"] = (
+            p30 * 0.72 + (paw / 100.0) * 0.28 + np.where(photos >= 2, 0.05, 0.0)
         )
         self.pet_id_to_row: dict[str, int] = {
             str(pid): idx for idx, pid in enumerate(self.gallery_cat["PetID"])

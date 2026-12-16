@@ -10,19 +10,9 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { formatMoney, publishCampaign, submitAnalyzeListing } from '../api';
+import { formatMoney, formatStayPct, publishCampaign, submitAnalyzeListing } from '../api';
 import type { AnalyzeListingResponse, Currency, OptionsResponse } from '../types';
+import { EvilDivergingShapChart } from './EvilCharts';
 import { RadialGauge } from './MotionPrimitives';
 
 interface RescuerIntakeProps {
@@ -169,29 +159,26 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
   const breedsFiltered = (options?.breeds ?? []).filter((b) => b.Type === petType);
   const shapChartData = (result?.shap_drivers ?? []).map((d) => ({
     label: d.label.length > 26 ? `${d.label.slice(0, 24)}…` : d.label,
-    fullLabel: d.label,
     val: d.shap_long_stay,
   }));
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Left Intake Form */}
-      <form
-        onSubmit={handleAnalyze}
-        className="space-y-4 rounded-2xl border border-[#E7DFD3] bg-white p-6 lg:col-span-5"
-      >
+      <form onSubmit={handleAnalyze} className="studio-card space-y-4 p-6 lg:col-span-5">
         <div>
-          <h2 className="font-display text-2xl font-semibold text-[#1F1C18]">
-            Smart Intake Studio
-          </h2>
-          <p className="mt-1 text-xs text-[#5E564C]">
+          <h2 className="font-display text-2xl font-semibold">AI Smart Intake Studio</h2>
+          <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
             Runs Model 1 (Calibrated Runway), Model 2 (Photo Coach), TreeSHAP, and Model 4 (Trust
-            &amp; Safety) before onboarding an animal to the Shelter ERP.
+            &amp; Safety) before onboarding to the Shelter ERP.
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#EFE8DC] bg-[#FAF7F2] p-3">
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#5E564C]">
+        <div className="studio-subtle rounded-xl p-3">
+          <div
+            className="mb-2 text-[11px] font-semibold uppercase tracking-wide"
+            style={{ color: 'var(--text-muted)' }}
+          >
             1-Click Demo Presets
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -202,8 +189,8 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
                 onClick={() => applyPreset(p.id)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                   p.id === 'adversarial_spam'
-                    ? 'border-red-200 bg-red-50 text-red-900 hover:bg-red-100'
-                    : 'border-[#E7DFD3] bg-white text-[#1F1C18] hover:border-[#D95D39]'
+                    ? 'border-[#F95738]/40 bg-[#F95738]/10 text-[#F95738] hover:bg-[#F95738]/15'
+                    : 'studio-card hover:border-[var(--border-strong)]'
                 }`}
               >
                 {p.label}
@@ -217,15 +204,19 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             <img
               src={previewUrl}
               alt="Listing preview"
-              className="h-20 w-20 shrink-0 rounded-xl border border-[#E7DFD3] object-cover"
+              className="h-20 w-20 shrink-0 rounded-xl border object-cover"
+              style={{ borderColor: 'var(--border)' }}
             />
           ) : (
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#D7CBB8] bg-[#FAF7F2] text-[10px] text-[#5E564C]">
+            <div
+              className="studio-subtle flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border-dashed text-[10px]"
+              style={{ color: 'var(--text-muted)' }}
+            >
               No Photo
             </div>
           )}
           <div className="flex-1 space-y-1.5">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#1F1C18] hover:border-[#D95D39]">
+            <label className="studio-subtle inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold hover:border-[var(--border-strong)]">
               <Upload className="h-3.5 w-3.5" /> Upload Listing Photo
               <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
             </label>
@@ -238,12 +229,13 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
                   setPreviewUrl(null);
                   setPhotoAmt(0);
                 }}
-                className="ml-2 text-xs text-[#5E564C] underline"
+                className="ml-2 text-xs underline"
+                style={{ color: 'var(--text-muted)' }}
               >
                 Remove photo
               </button>
             )}
-            <div className="text-[11px] text-[#5E564C]">
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
               PhotoAmt in listing: <strong className="font-mono-num">{photoAmt}</strong>
             </div>
           </div>
@@ -251,16 +243,20 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
 
         <div className="grid grid-cols-2 gap-3 text-xs">
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Pet Name</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Pet Name
+            </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-3 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-3 py-2 text-sm outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Species</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Species
+            </label>
             <select
               value={petType}
               onChange={(e) => {
@@ -268,29 +264,33 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
                 setPetType(nt);
                 setBreed1(nt === 1 ? 307 : 266);
               }}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-3 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-3 py-2 text-sm outline-none"
             >
               <option value={1}>Dog</option>
               <option value={2}>Cat</option>
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Age (months)</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Age (months)
+            </label>
             <input
               type="number"
               min={0}
               max={240}
               value={age}
               onChange={(e) => setAge(Number(e.target.value))}
-              className="font-mono-num w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-3 py-2 text-sm outline-none"
+              className="studio-subtle font-mono-num w-full rounded-xl px-3 py-2 text-sm outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Primary Breed</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Primary Breed
+            </label>
             <select
               value={breed1}
               onChange={(e) => setBreed1(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-2.5 py-2 text-sm outline-none"
             >
               {breedsFiltered.map((b) => (
                 <option key={b.BreedID} value={b.BreedID}>
@@ -300,11 +300,13 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Vaccinated</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Vaccinated
+            </label>
             <select
               value={vaccinated}
               onChange={(e) => setVaccinated(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-2.5 py-2 text-sm outline-none"
             >
               <option value={1}>Yes</option>
               <option value={2}>No</option>
@@ -312,11 +314,13 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Sterilized</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Sterilized
+            </label>
             <select
               value={sterilized}
               onChange={(e) => setSterilized(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-2.5 py-2 text-sm outline-none"
             >
               <option value={1}>Yes</option>
               <option value={2}>No</option>
@@ -324,11 +328,13 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Dewormed</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Dewormed
+            </label>
             <select
               value={dewormed}
               onChange={(e) => setDewormed(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-2.5 py-2 text-sm outline-none"
             >
               <option value={1}>Yes</option>
               <option value={2}>No</option>
@@ -336,11 +342,13 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">Health Status</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              Health Status
+            </label>
             <select
               value={health}
               onChange={(e) => setHealth(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-2.5 py-2 text-sm outline-none"
             >
               <option value={1}>Healthy</option>
               <option value={2}>Minor Injury</option>
@@ -348,11 +356,13 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             </select>
           </div>
           <div>
-            <label className="mb-1 block font-medium text-[#5E564C]">State</label>
+            <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+              State
+            </label>
             <select
               value={stateId}
               onChange={(e) => setStateId(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+              className="studio-subtle w-full rounded-xl px-2.5 py-2 text-sm outline-none"
             >
               {(options?.states ?? []).map((s) => (
                 <option key={s.StateID} value={s.StateID}>
@@ -363,47 +373,52 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block font-medium text-[#5E564C]">Fee (RM)</label>
+              <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+                Fee (RM)
+              </label>
               <input
                 type="number"
                 min={0}
                 value={fee}
                 onChange={(e) => setFee(Number(e.target.value))}
-                className="font-mono-num w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+                className="studio-subtle font-mono-num w-full rounded-xl px-2.5 py-2 text-sm outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-[#5E564C]">Photos</label>
+              <label className="mb-1 block font-medium" style={{ color: 'var(--text-muted)' }}>
+                Photos
+              </label>
               <input
                 type="number"
                 min={0}
                 max={20}
                 value={photoAmt}
                 onChange={(e) => setPhotoAmt(Number(e.target.value))}
-                className="font-mono-num w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
+                className="studio-subtle font-mono-num w-full rounded-xl px-2.5 py-2 text-sm outline-none"
               />
             </div>
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#5E564C]">
+          <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
             Rescuer Description
           </label>
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] p-3 text-sm outline-none focus:border-[#D95D39]"
+            className="studio-subtle w-full rounded-xl p-3 text-sm outline-none focus:border-[#10B981]"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1F1C18] py-3 text-sm font-semibold text-white transition hover:bg-[#35302A] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition hover:opacity-90 disabled:opacity-60"
+          style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-card)' }}
         >
-          <Sparkles className="h-4 w-4 text-[#D95D39]" />
+          <Sparkles className="h-4 w-4 text-[#F95738]" />
           {loading ? 'Scoring Multimodal Models...' : 'Analyze Listing & Price Care Runway'}
         </button>
       </form>
@@ -411,18 +426,16 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
       {/* Right Analysis Results */}
       <div className="space-y-5 lg:col-span-7">
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
             {error}
           </div>
         )}
 
         {!result && !loading && (
-          <div className="flex h-full min-h-[420px] flex-col items-center justify-center rounded-2xl border border-[#E7DFD3] bg-white p-10 text-center">
-            <Sparkles className="h-9 w-9 text-[#D95D39]" />
-            <h3 className="mt-3 font-display text-xl font-semibold text-[#1F1C18]">
-              Ready to score your listing
-            </h3>
-            <p className="mt-1 max-w-md text-sm text-[#5E564C]">
+          <div className="studio-card flex h-full min-h-[420px] flex-col items-center justify-center p-10 text-center">
+            <Sparkles className="h-9 w-9 text-[#F95738]" />
+            <h3 className="mt-3 font-display text-xl font-semibold">Ready to score your listing</h3>
+            <p className="mt-1 max-w-md text-sm" style={{ color: 'var(--text-muted)' }}>
               Try any of the 3 presets on the left—including the No-Photo Kitten or Adversarial Spam
               Test—and click <strong>Analyze Listing</strong>.
             </p>
@@ -435,25 +448,24 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
             animate={{ opacity: 1, y: 0 }}
             className="space-y-5"
           >
-            {/* Trust & Safety Gate + Radial Gauges */}
             <div className="grid gap-4 sm:grid-cols-12">
               <div
                 className={`rounded-2xl border p-5 sm:col-span-8 ${
                   result.trust_safety.status === 'blocked'
-                    ? 'border-red-300 bg-red-50 text-red-950'
+                    ? 'border-[#F95738]/50 bg-[#F95738]/10'
                     : result.trust_safety.status === 'review'
-                      ? 'border-amber-300 bg-amber-50 text-amber-950'
-                      : 'border-[#1F6F5C]/30 bg-[#1F6F5C]/8 text-[#1F1C18]'
+                      ? 'border-[#F59E0B]/50 bg-[#F59E0B]/10'
+                      : 'border-[#10B981]/40 bg-[#10B981]/10'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-semibold">
                     {result.trust_safety.status === 'blocked' ? (
-                      <AlertOctagon className="h-5 w-5 text-red-600" />
+                      <AlertOctagon className="h-5 w-5 text-[#F95738]" />
                     ) : result.trust_safety.status === 'review' ? (
-                      <ShieldAlert className="h-5 w-5 text-amber-700" />
+                      <ShieldAlert className="h-5 w-5 text-[#F59E0B]" />
                     ) : (
-                      <ShieldCheck className="h-5 w-5 text-[#1F6F5C]" />
+                      <ShieldCheck className="h-5 w-5 text-[#10B981]" />
                     )}
                     <span>
                       Model 4:{' '}
@@ -475,7 +487,7 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1.5 text-xs text-[#5E564C]">
+                  <p className="mt-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
                     Passed pHash duplicate check (min dist {result.trust_safety.min_phash_distance}),
                     TF-IDF clone check (max cos {result.trust_safety.max_desc_cosine}), and
                     IsolationForest anomaly gate.
@@ -483,7 +495,7 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
                 )}
               </div>
 
-              <div className="flex items-center justify-around rounded-2xl border border-[#E7DFD3] bg-white p-3 sm:col-span-4">
+              <div className="studio-card flex items-center justify-around p-3 sm:col-span-4">
                 <RadialGauge
                   value={result.trust_safety.trust_score}
                   max={100}
@@ -509,27 +521,28 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
               </div>
             </div>
 
-            {/* Calibrated Runway & Care Budget */}
-            <div className="rounded-2xl border border-[#E7DFD3] bg-white p-6">
+            <div className="studio-card p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <div className="text-xs font-semibold text-[#5E564C]">
+                  <div className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
                     Model 1 · Calibrated Shelter Runway &amp; Budget
                   </div>
-                  <h3 className="mt-1 font-display text-2xl font-semibold text-[#1F1C18]">
-                    {Math.round(result.runway.p_stay_gt_30 * 100)}% probability of &gt;30-day stay
+                  <h3 className="mt-1 font-display text-2xl font-semibold">
+                    {formatStayPct(result.runway.p_stay_gt_30)} probability of &gt;30-day stay
                   </h3>
-                  <p className="text-xs text-[#5E564C]">
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                     Estimated stay window:{' '}
-                    <strong className="font-mono-num text-[#1F1C18]">
+                    <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
                       {Math.round(result.runway.days_low)}–{Math.round(result.runway.days_high)} days
                     </strong>{' '}
                     (expected ~{result.runway.expected_days}d)
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#EFE8DC] bg-[#FAF7F2] px-4 py-2.5 text-right">
-                  <div className="text-[11px] text-[#5E564C]">Recommended Care Target</div>
-                  <div className="font-mono-num text-xl font-semibold text-[#1F6F5C]">
+                <div className="studio-subtle rounded-xl px-4 py-2.5 text-right">
+                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    Recommended Care Target
+                  </div>
+                  <div className="font-mono-num text-xl font-semibold text-[#10B981]">
                     {formatMoney(result.runway.care_budget_myr, currency)}
                   </div>
                 </div>
@@ -537,116 +550,77 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
 
               <div className="mt-4 grid grid-cols-5 gap-2">
                 {result.calibrated_probs.map((b) => (
-                  <div key={b.bucket} className="rounded-xl bg-[#FAF7F2] p-2.5 text-center">
-                    <div className="font-mono-num text-sm font-semibold text-[#1F1C18]">
+                  <div key={b.bucket} className="studio-subtle rounded-xl p-2.5 text-center">
+                    <div className="font-mono-num text-sm font-semibold">
                       {Math.round(b.prob * 100)}%
                     </div>
-                    <div className="mt-0.5 text-[10px] text-[#5E564C]">{b.bucket}</div>
+                    <div className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                      {b.bucket}
+                    </div>
                   </div>
                 ))}
               </div>
 
               {result.runway.medical_grants.length > 0 && (
-                <div className="mt-4 space-y-1.5 border-t border-[#EFE8DC] pt-3">
-                  <div className="text-xs font-semibold text-[#1F1C18]">
+                <div className="mt-4 space-y-1.5 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
+                  <div className="text-xs font-semibold">
                     Generated Need-Based Medical Micro-Grants
                   </div>
                   {result.runway.medical_grants.map((g) => (
                     <div
                       key={g.id}
-                      className="flex items-center justify-between text-xs text-[#5E564C]"
+                      className="flex items-center justify-between text-xs"
+                      style={{ color: 'var(--text-muted)' }}
                     >
                       <span>
-                        • <strong className="text-[#1F1C18]">{g.label}</strong> — {g.reason}
+                        • <strong style={{ color: 'var(--text-primary)' }}>{g.label}</strong> —{' '}
+                        {g.reason}
                       </span>
-                      <span className="font-mono-num font-semibold text-[#1F1C18]">
+                      <span className="font-mono-num font-semibold" style={{ color: 'var(--text-primary)' }}>
                         {formatMoney(g.amount_myr, currency)}
                       </span>
                     </div>
                   ))}
-                  <p className="pt-1 text-[11px] italic text-[#5E564C]">
+                  <p className="pt-1 text-[11px] italic" style={{ color: 'var(--text-muted)' }}>
                     {result.confounding_note}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* TreeSHAP Recharts Waterfall + Photo Coach */}
             <div className="grid gap-5 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[#E7DFD3] bg-white p-5">
-                <h4 className="font-display text-lg font-semibold text-[#1F1C18]">
-                  Top TreeSHAP Drivers
-                </h4>
-                <p className="text-[11px] text-[#5E564C]">
-                  Terracotta increases &gt;30d wait risk; sage speeds adoption.
+              <div className="studio-card p-5">
+                <h4 className="font-display text-lg font-semibold">Top TreeSHAP Drivers</h4>
+                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  Coral increases &gt;30d wait risk; emerald speeds adoption.
                 </p>
-                <div className="mt-2" style={{ width: '100%', height: 195 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={shapChartData}
-                      layout="vertical"
-                      margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#EFE8DC" horizontal={false} />
-                      <XAxis type="number" tick={{ fontSize: 10, fill: '#5E564C' }} />
-                      <YAxis
-                        type="category"
-                        dataKey="label"
-                        width={125}
-                        tick={{ fontSize: 10, fill: '#1F1C18' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <ReferenceLine x={0} stroke="#1F1C18" strokeOpacity={0.35} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#1F1C18',
-                          border: 'none',
-                          borderRadius: '8px',
-                          color: '#FAF7F2',
-                          fontSize: '11px',
-                        }}
-                        formatter={(v) => [Number(v ?? 0).toFixed(3), 'SHAP Log-Odds']}
-                      />
-                      <Bar dataKey="val" barSize={12} radius={[4, 4, 4, 4]}>
-                        {shapChartData.map((d) => (
-                          <Cell
-                            key={d.label}
-                            fill={d.val > 0 ? '#D95D39' : '#1F6F5C'}
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                <div className="mt-2">
+                  <EvilDivergingShapChart data={shapChartData} height={195} />
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#E7DFD3] bg-white p-5">
-                <h4 className="font-display text-lg font-semibold text-[#1F1C18]">
-                  Photo &amp; Listing Coach
-                </h4>
+              <div className="studio-card p-5">
+                <h4 className="font-display text-lg font-semibold">Photo &amp; Listing Coach</h4>
                 <div className="mt-3 space-y-2">
                   {result.photo_coach.strengths.map((s) => (
-                    <div key={s} className="flex items-center gap-1.5 text-xs text-[#1F6F5C]">
+                    <div key={s} className="flex items-center gap-1.5 text-xs text-[#10B981]">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> {s}
                     </div>
                   ))}
                   {result.photo_coach.tips.map((t) => (
-                    <div
-                      key={t.title}
-                      className="rounded-xl border border-[#EFE8DC] bg-[#FAF7F2] p-2.5 text-xs"
-                    >
-                      <div className="font-semibold text-[#1F1C18]">{t.title}</div>
-                      <div className="mt-0.5 text-[11px] text-[#5E564C]">{t.detail}</div>
+                    <div key={t.title} className="studio-subtle rounded-xl p-2.5 text-xs">
+                      <div className="font-semibold">{t.title}</div>
+                      <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {t.detail}
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* Publish CTA */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7DFD3] bg-white p-5">
-              <div className="text-xs text-[#5E564C]">
+            <div className="studio-card flex flex-wrap items-center justify-between gap-3 p-5">
+              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {publishedId
                   ? `Published as ${publishedId}! Now live on BOTH the Shelter ERP Board and Donor Runway.`
                   : result.trust_safety.status === 'blocked'
@@ -657,7 +631,7 @@ export function RescuerIntake({ currency, options, onPublished }: RescuerIntakeP
                 type="button"
                 disabled={publishing || result.trust_safety.status === 'blocked' || !!publishedId}
                 onClick={handlePublish}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1F6F5C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#185849] disabled:opacity-45"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-45"
               >
                 <Rocket className="h-3.5 w-3.5" />
                 {publishedId

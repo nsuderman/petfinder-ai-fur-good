@@ -1,8 +1,8 @@
 export type Currency = 'MYR' | 'USD';
 
-export type WorkspaceMode = 'donor' | 'erp';
+export type ThemeMode = 'light' | 'dark';
 
-export type AppTab = 'runway' | 'twin' | 'tracker' | 'intake' | 'economics';
+export type AppTab = 'command' | 'runway' | 'twin' | 'tracker' | 'intake' | 'economics';
 
 export type ShelterStage = 'intake' | 'medical' | 'fundraising' | 'funded' | 'adopted';
 

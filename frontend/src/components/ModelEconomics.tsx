@@ -6,7 +6,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   Line,
   LineChart,
@@ -17,6 +16,7 @@ import {
 } from 'recharts';
 import { fetchHealth, fetchShelterAnalytics, formatMoney } from '../api';
 import type { Currency, LedgerSummary, PortfolioAnalytics } from '../types';
+import { EvilCapsuleBarChart, EvilGlowingSurvivalChart } from './EvilCharts';
 
 interface ModelEconomicsProps {
   currency: Currency;
@@ -55,23 +55,22 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
 
   return (
     <div className="space-y-6">
-      {/* Row 1: Unit Economics Calculator + Live Telemetry */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6 lg:col-span-7">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1F6F5C]">
+        <section className="studio-card p-6 lg:col-span-7">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#10B981]">
             <DollarSign className="h-4 w-4" /> Interactive Unit Economics &amp; Margin Curve
           </div>
-          <h2 className="mt-1.5 font-display text-2xl font-semibold text-[#1F1C18]">
+          <h2 className="mt-1.5 font-display text-2xl font-semibold">
             Near-Zero CPU Inference Economics
           </h2>
-          <p className="mt-1 text-xs text-[#5E564C]">
+          <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
             16 MB MobileNetV3 ONNX + LightGBM run locally on CPU with $0.00 external API spend.
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
               <div className="flex justify-between text-xs">
-                <span className="text-[#5E564C]">MAU</span>
+                <span style={{ color: 'var(--text-muted)' }}>MAU</span>
                 <strong className="font-mono-num">{mau.toLocaleString()}</strong>
               </div>
               <input
@@ -81,12 +80,12 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                 step={1000}
                 value={mau}
                 onChange={(e) => setMau(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[#1F6F5C]"
+                className="mt-1.5 w-full accent-[#10B981]"
               />
             </div>
             <div>
               <div className="flex justify-between text-xs">
-                <span className="text-[#5E564C]">Conversion</span>
+                <span style={{ color: 'var(--text-muted)' }}>Conversion</span>
                 <strong className="font-mono-num">{convPct.toFixed(1)}%</strong>
               </div>
               <input
@@ -96,12 +95,12 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                 step={0.5}
                 value={convPct}
                 onChange={(e) => setConvPct(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[#D95D39]"
+                className="mt-1.5 w-full accent-[#F95738]"
               />
             </div>
             <div>
               <div className="flex justify-between text-xs">
-                <span className="text-[#5E564C]">Avg Gift (USD)</span>
+                <span style={{ color: 'var(--text-muted)' }}>Avg Gift (USD)</span>
                 <strong className="font-mono-num">${avgGiftUsd}</strong>
               </div>
               <input
@@ -111,33 +110,39 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                 step={1}
                 value={avgGiftUsd}
                 onChange={(e) => setAvgGiftUsd(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[#1F1C18]"
+                className="mt-1.5 w-full accent-[#0EA5E9]"
               />
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl bg-[#FAF7F2] p-3">
-              <div className="text-[11px] text-[#5E564C]">Cost / 1k MAU</div>
-              <div className="font-mono-num mt-0.5 text-lg font-semibold text-[#1F6F5C]">
+            <div className="studio-subtle rounded-xl p-3">
+              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Cost / 1k MAU
+              </div>
+              <div className="font-mono-num mt-0.5 text-lg font-semibold text-[#10B981]">
                 ${costPer1kUsersUsd.toFixed(2)}
               </div>
             </div>
-            <div className="rounded-xl bg-[#FAF7F2] p-3">
-              <div className="text-[11px] text-[#5E564C]">Flat VPS Cost</div>
-              <div className="font-mono-num mt-0.5 text-lg font-semibold text-[#1F1C18]">
+            <div className="studio-subtle rounded-xl p-3">
+              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Flat VPS Cost
+              </div>
+              <div className="font-mono-num mt-0.5 text-lg font-semibold">
                 ${totalMonthlyCostUsd.toFixed(2)}/mo
               </div>
             </div>
-            <div className="rounded-xl bg-[#FAF7F2] p-3">
-              <div className="text-[11px] text-[#5E564C]">Projected Gross</div>
-              <div className="font-mono-num mt-0.5 text-lg font-semibold text-[#1F1C18]">
+            <div className="studio-subtle rounded-xl p-3">
+              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Projected Gross
+              </div>
+              <div className="font-mono-num mt-0.5 text-lg font-semibold">
                 ${grossRaisedUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </div>
             </div>
-            <div className="rounded-xl bg-[#1F6F5C]/10 p-3">
-              <div className="text-[11px] text-[#1F6F5C]">Net to Shelters</div>
-              <div className="font-mono-num mt-0.5 text-lg font-semibold text-[#1F6F5C]">
+            <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-3">
+              <div className="text-[11px] text-[#10B981]">Net to Shelters</div>
+              <div className="font-mono-num mt-0.5 text-lg font-semibold text-[#10B981]">
                 ${netToSheltersUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </div>
             </div>
@@ -147,20 +152,20 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={unitMarginCurve} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="grossGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1F6F5C" stopOpacity={0.32} />
-                    <stop offset="95%" stopColor="#1F6F5C" stopOpacity={0.02} />
+                  <linearGradient id="grossGradEcon" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EFE8DC" vertical={false} />
-                <XAxis dataKey="users" tick={{ fontSize: 10, fill: '#5E564C' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#5E564C' }} unit="$" />
+                <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="users" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} axisLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} unit="$" axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#1F1C18',
-                    border: 'none',
-                    borderRadius: '8px',
-                    color: '#FAF7F2',
+                    backgroundColor: 'var(--tooltip-bg)',
+                    borderColor: 'var(--border-strong)',
+                    borderRadius: '10px',
+                    color: 'var(--tooltip-text)',
                     fontSize: '11px',
                   }}
                 />
@@ -168,15 +173,15 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                   type="monotone"
                   dataKey="grossUsd"
                   name="Funds Raised ($)"
-                  stroke="#1F6F5C"
-                  strokeWidth={2}
-                  fill="url(#grossGrad)"
+                  stroke="#10B981"
+                  strokeWidth={2.2}
+                  fill="url(#grossGradEcon)"
                 />
                 <Line
                   type="monotone"
                   dataKey="infraUsd"
                   name="VPS Cost ($)"
-                  stroke="#D95D39"
+                  stroke="#F95738"
                   strokeWidth={2}
                 />
               </AreaChart>
@@ -184,151 +189,83 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6 lg:col-span-5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#D95D39]">
+        <section className="studio-card p-6 lg:col-span-5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#0EA5E9]">
             <Cpu className="h-4 w-4" /> Live Server Telemetry (CPU-Only)
           </div>
-          <h3 className="mt-1.5 font-display text-xl font-semibold text-[#1F1C18]">
-            Runtime Footprint
-          </h3>
+          <h3 className="mt-1.5 font-display text-xl font-semibold">Runtime Footprint</h3>
           <div className="mt-4 space-y-2.5 text-xs">
-            <div className="flex justify-between border-b border-[#EFE8DC] pb-2">
-              <span className="text-[#5E564C]">Vision Encoder</span>
-              <span className="font-mono-num font-semibold text-[#1F1C18]">
+            <div className="flex justify-between border-b pb-2" style={{ borderColor: 'var(--border)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>Vision Encoder</span>
+              <span className="font-mono-num font-semibold">
                 {String(health?.vision_backbone ?? 'mobilenetv3_large_100')} (
                 {String(health?.vision_onnx_mb ?? 16.0)} MB)
               </span>
             </div>
-            <div className="flex justify-between border-b border-[#EFE8DC] pb-2">
-              <span className="text-[#5E564C]">PyTorch Imported in Serving</span>
-              <span className="font-mono-num font-semibold text-[#1F6F5C]">
+            <div className="flex justify-between border-b pb-2" style={{ borderColor: 'var(--border)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>PyTorch Imported in Serving</span>
+              <span className="font-mono-num font-semibold text-[#10B981]">
                 {String(health?.torch_imported ?? false)}
               </span>
             </div>
-            <div className="flex justify-between border-b border-[#EFE8DC] pb-2">
-              <span className="text-[#5E564C]">Process RSS / Cold Load</span>
-              <span className="font-mono-num font-semibold text-[#1F1C18]">
+            <div className="flex justify-between border-b pb-2" style={{ borderColor: 'var(--border)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>Process RSS / Cold Load</span>
+              <span className="font-mono-num font-semibold">
                 {String(health?.rss_mb ?? '—')} MB / {String(health?.cold_load_ms ?? '—')} ms
               </span>
             </div>
-            <div className="flex justify-between border-b border-[#EFE8DC] pb-2">
-              <span className="text-[#5E564C]">Live Median Analyze / Twin</span>
-              <span className="font-mono-num font-semibold text-[#1F1C18]">
+            <div className="flex justify-between border-b pb-2" style={{ borderColor: 'var(--border)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>Live Median Analyze / Twin</span>
+              <span className="font-mono-num font-semibold">
                 {health?.median_analyze_ms ? `${health.median_analyze_ms} ms` : 'Run intake'} /{' '}
                 {health?.median_twin_ms ? `${health.median_twin_ms} ms` : 'Run twin'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#5E564C]">Requests Served This Session</span>
-              <span className="font-mono-num font-semibold text-[#1F1C18]">
+              <span style={{ color: 'var(--text-muted)' }}>Requests Served This Session</span>
+              <span className="font-mono-num font-semibold">
                 {String(health?.requests_served ?? 0)}
               </span>
             </div>
           </div>
 
           {analytics && (
-            <div className="mt-5 rounded-xl border border-[#EFE8DC] bg-[#FAF7F2] p-4">
-              <div className="mb-2 text-xs font-semibold text-[#1F1C18]">
+            <div className="studio-subtle mt-5 rounded-xl p-4">
+              <div className="mb-1 text-xs font-semibold">
                 14,652-Pet Cohort Survival Curves (Day 0–120)
               </div>
-              <div style={{ width: '100%', height: 155 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={analytics.survival_curves}
-                    margin={{ top: 4, right: 10, left: -18, bottom: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E7DFD3" vertical={false} />
-                    <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#5E564C' }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#5E564C' }} unit="%" />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#1F1C18',
-                        border: 'none',
-                        borderRadius: '8px',
-                        color: '#FAF7F2',
-                        fontSize: '11px',
-                      }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="urgent_pct"
-                      name="Urgent Cohort (%)"
-                      stroke="#D95D39"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="moderate_pct"
-                      name="Elevated (%)"
-                      stroke="#C7821A"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="fast_pct"
-                      name="Fast Mover (%)"
-                      stroke="#1F6F5C"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
+              <EvilGlowingSurvivalChart data={analytics.survival_curves} height={155} />
             </div>
           )}
         </section>
       </div>
 
-      {/* Row 2: State Funding Gaps + Confounding & Photo Lift Charts */}
       {analytics && (
         <div className="grid gap-5 lg:grid-cols-12">
-          <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6 lg:col-span-6">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#1F1C18]">
-              <Activity className="h-4 w-4 text-[#D95D39]" /> Portfolio Care Runway Gap by State
+          <section className="studio-card p-6 lg:col-span-6">
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <Activity className="h-4 w-4 text-[#F95738]" /> Portfolio Care Runway Gap by State
             </div>
-            <p className="mt-1 text-xs text-[#5E564C]">
-              Total estimated shelter care budget across top 8 Malaysian states (14,652 gallery pets).
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+              Total estimated shelter care budget across top 8 Malaysian states (MYR).
             </p>
-            <div className="mt-3" style={{ width: '100%', height: 225 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={analytics.state_funding_gaps}
-                  layout="vertical"
-                  margin={{ top: 4, right: 18, left: 6, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EFE8DC" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 10, fill: '#5E564C' }} />
-                  <YAxis
-                    type="category"
-                    dataKey="state"
-                    width={98}
-                    tick={{ fontSize: 10, fill: '#1F1C18' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1F1C18',
-                      border: 'none',
-                      borderRadius: '8px',
-                      color: '#FAF7F2',
-                      fontSize: '11px',
-                    }}
-                    formatter={(v) => [`RM ${Number(v ?? 0).toLocaleString()}`, 'Care Budget']}
-                  />
-                  <Bar dataKey="total_budget_myr" fill="#D95D39" radius={[0, 6, 6, 0]} barSize={15} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="mt-3">
+              <EvilCapsuleBarChart
+                data={analytics.state_funding_gaps}
+                xKey="state"
+                yKey="total_budget_myr"
+                valuePrefix="RM "
+                barColor="#F95738"
+                height={230}
+              />
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6 lg:col-span-6">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#C7821A]">
+          <section className="studio-card p-6 lg:col-span-6">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#F59E0B]">
               <ShieldAlert className="h-4 w-4" /> Confounding Discovery: Sterilized vs Age
             </div>
-            <p className="mt-1 text-xs text-[#5E564C]">
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
               Sterilized=Yes shows higher P(&gt;30d) inside <em>every</em> age bracket (reverse
               causality in shelter care), so we price need-based care instead of fake causal uplift.
             </p>
@@ -338,15 +275,15 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                   data={analytics.confounding_chart}
                   margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EFE8DC" vertical={false} />
-                  <XAxis dataKey="age_bracket" tick={{ fontSize: 10, fill: '#1F1C18' }} />
-                  <YAxis domain={[0, 80]} tick={{ fontSize: 10, fill: '#5E564C' }} unit="%" />
+                  <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="age_bracket" tick={{ fontSize: 10, fill: 'var(--text-primary)' }} axisLine={false} />
+                  <YAxis domain={[0, 80]} tick={{ fontSize: 10, fill: 'var(--text-muted)' }} unit="%" axisLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#1F1C18',
-                      border: 'none',
-                      borderRadius: '8px',
-                      color: '#FAF7F2',
+                      backgroundColor: 'var(--tooltip-bg)',
+                      borderColor: 'var(--border-strong)',
+                      borderRadius: '10px',
+                      color: 'var(--tooltip-text)',
                       fontSize: '11px',
                     }}
                   />
@@ -354,14 +291,14 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                   <Bar
                     dataKey="sterilized_yes_pct"
                     name="Sterilized=Yes P(>30d)"
-                    fill="#D95D39"
-                    radius={[4, 4, 0, 0]}
+                    fill="#F95738"
+                    radius={[6, 6, 0, 0]}
                   />
                   <Bar
                     dataKey="sterilized_no_pct"
                     name="Sterilized=No P(>30d)"
-                    fill="#1F6F5C"
-                    radius={[4, 4, 0, 0]}
+                    fill="#10B981"
+                    radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -370,16 +307,15 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
         </div>
       )}
 
-      {/* Row 3: Validation Table + Calibration & PhotoAmt Charts */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6 lg:col-span-7">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1F1C18]">
-            <Activity className="h-4 w-4 text-[#1F6F5C]" /> 5-Fold RescuerID-Grouped Validation
+        <section className="studio-card p-6 lg:col-span-7">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <Activity className="h-4 w-4 text-[#10B981]" /> 5-Fold RescuerID-Grouped Validation
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E7DFD3] text-[#5E564C]">
+                <tr className="border-b" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
                   <th className="py-2">Model</th>
                   <th className="py-2 text-right">Log-Loss</th>
                   <th className="py-2 text-right">QWK (Opt)</th>
@@ -387,29 +323,29 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                   <th className="py-2 text-right">ECE (Cal)</th>
                 </tr>
               </thead>
-              <tbody className="font-mono-num divide-y divide-[#EFE8DC]">
-                <tr>
-                  <td className="font-sans py-2 text-[#5E564C]">Baseline 0 (Class Prior)</td>
+              <tbody className="font-mono-num divide-y" style={{ borderColor: 'var(--border)' }}>
+                <tr style={{ color: 'var(--text-muted)' }}>
+                  <td className="font-sans py-2">Baseline 0 (Class Prior)</td>
                   <td className="py-2 text-right">1.4654</td>
                   <td className="py-2 text-right">—</td>
                   <td className="py-2 text-right">0.4997</td>
                   <td className="py-2 text-right">0.0000</td>
                 </tr>
-                <tr>
-                  <td className="font-sans py-2 text-[#5E564C]">Baseline 1 (Logistic Reg)</td>
+                <tr style={{ color: 'var(--text-muted)' }}>
+                  <td className="font-sans py-2">Baseline 1 (Logistic Reg)</td>
                   <td className="py-2 text-right">1.4110</td>
                   <td className="py-2 text-right">0.2979</td>
                   <td className="py-2 text-right">0.6511</td>
                   <td className="py-2 text-right">0.0063</td>
                 </tr>
-                <tr>
-                  <td className="font-sans py-2 text-[#5E564C]">Baseline 2 (LGBM Tab+Text)</td>
+                <tr style={{ color: 'var(--text-muted)' }}>
+                  <td className="font-sans py-2">Baseline 2 (LGBM Tab+Text)</td>
                   <td className="py-2 text-right">1.3679</td>
                   <td className="py-2 text-right">0.3566</td>
                   <td className="py-2 text-right">0.6876</td>
                   <td className="py-2 text-right">0.0063</td>
                 </tr>
-                <tr className="bg-[#1F6F5C]/6 font-semibold text-[#1F1C18]">
+                <tr className="bg-[#10B981]/10 font-semibold">
                   <td className="font-sans py-2">Model 1 Prod (Multimodal ONNX+VADER)</td>
                   <td className="py-2 text-right">1.3479</td>
                   <td className="py-2 text-right">0.4147</td>
@@ -422,7 +358,7 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
 
           {analytics && (
             <div className="mt-4">
-              <div className="mb-1 text-xs font-semibold text-[#1F1C18]">
+              <div className="mb-1 text-xs font-semibold">
                 Quartile Reliability (Predicted vs Actual P(&gt;30d))
               </div>
               <div style={{ width: '100%', height: 155 }}>
@@ -431,15 +367,15 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                     data={analytics.calibration_points}
                     margin={{ top: 8, right: 16, left: -18, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EFE8DC" vertical={false} />
-                    <XAxis dataKey="quartile" tick={{ fontSize: 10, fill: '#1F1C18' }} />
-                    <YAxis domain={[20, 80]} tick={{ fontSize: 10, fill: '#5E564C' }} unit="%" />
+                    <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" vertical={false} />
+                    <XAxis dataKey="quartile" tick={{ fontSize: 10, fill: 'var(--text-primary)' }} axisLine={false} />
+                    <YAxis domain={[20, 80]} tick={{ fontSize: 10, fill: 'var(--text-muted)' }} unit="%" axisLine={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#1F1C18',
-                        border: 'none',
-                        borderRadius: '8px',
-                        color: '#FAF7F2',
+                        backgroundColor: 'var(--tooltip-bg)',
+                        borderColor: 'var(--border-strong)',
+                        borderRadius: '10px',
+                        color: 'var(--tooltip-text)',
                         fontSize: '11px',
                       }}
                     />
@@ -448,7 +384,7 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                       type="monotone"
                       dataKey="pred_pct"
                       name="Predicted %"
-                      stroke="#1F1C18"
+                      stroke="var(--text-muted)"
                       strokeDasharray="4 4"
                       strokeWidth={2}
                     />
@@ -456,7 +392,7 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                       type="monotone"
                       dataKey="actual_pct"
                       name="Actual %"
-                      stroke="#1F6F5C"
+                      stroke="#10B981"
                       strokeWidth={2.5}
                     />
                   </LineChart>
@@ -466,67 +402,45 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6 lg:col-span-5">
-          <h3 className="font-display text-lg font-semibold text-[#1F1C18]">
-            Actionable Photo Count Lift
-          </h3>
-          <p className="mt-1 text-xs text-[#5E564C]">
+        <section className="studio-card p-6 lg:col-span-5">
+          <h3 className="font-display text-lg font-semibold">Actionable Photo Count Lift</h3>
+          <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
             Listings with 0 photos see a <strong>72.4%</strong> long-stay rate vs{' '}
             <strong>46.4%</strong> for 4–5 photos—powering our Photo Coach recommendations.
           </p>
           {analytics && (
-            <div className="mt-3" style={{ width: '100%', height: 195 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={analytics.photo_lift_chart}
-                  margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EFE8DC" vertical={false} />
-                  <XAxis dataKey="bucket" tick={{ fontSize: 10, fill: '#1F1C18' }} />
-                  <YAxis domain={[0, 80]} tick={{ fontSize: 10, fill: '#5E564C' }} unit="%" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1F1C18',
-                      border: 'none',
-                      borderRadius: '8px',
-                      color: '#FAF7F2',
-                      fontSize: '11px',
-                    }}
-                    formatter={(v) => [`${v}%`, 'P(Stay > 30d)']}
-                  />
-                  <Bar dataKey="p_stay30_pct" radius={[6, 6, 0, 0]} barSize={28}>
-                    {analytics.photo_lift_chart.map((entry) => (
-                      <Cell
-                        key={entry.bucket}
-                        fill={entry.bucket === '0' ? '#D95D39' : '#1F6F5C'}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="mt-3">
+              <EvilCapsuleBarChart
+                data={analytics.photo_lift_chart}
+                xKey="bucket"
+                yKey="p_stay30_pct"
+                valueSuffix="%"
+                barColor="#10B981"
+                height={195}
+                vertical={false}
+              />
             </div>
           )}
-          <div className="mt-3 rounded-xl border border-[#EFE8DC] bg-[#FAF7F2] p-3 text-xs text-[#5E564C]">
-            <strong>Pawpularity Model 2:</strong> Blend OOF RMSE dropped from{' '}
-            <span className="font-mono-num font-semibold text-[#1F1C18]">20.54</span> →{' '}
-            <span className="font-mono-num font-semibold text-[#1F6F5C]">18.27</span> across 9,912
+          <div className="studio-subtle mt-3 rounded-xl p-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+            <strong style={{ color: 'var(--text-primary)' }}>Pawpularity Model 2:</strong> Blend OOF
+            RMSE dropped from <span className="font-mono-num font-semibold">20.54</span> →{' '}
+            <span className="font-mono-num font-semibold text-[#10B981]">18.27</span> across 9,912
             photos; 12 composition flag classifiers average{' '}
-            <span className="font-mono-num font-semibold text-[#1F6F5C]">0.8828</span> ROC-AUC.
+            <span className="font-mono-num font-semibold text-[#10B981]">0.8828</span> ROC-AUC.
           </div>
         </section>
       </div>
 
-      {/* Live Simulated Fundraising Ledger */}
-      <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6">
+      <section className="studio-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-[#1F6F5C]" />
-            <h3 className="font-display text-lg font-semibold text-[#1F1C18]">
+            <Database className="h-4 w-4 text-[#10B981]" />
+            <h3 className="font-display text-lg font-semibold">
               Simulated Fundraising Ledger (SQLite Sandbox)
             </h3>
           </div>
           {liveLedger && (
-            <span className="font-mono-num text-xs font-semibold text-[#1F6F5C]">
+            <span className="font-mono-num text-xs font-semibold text-[#10B981]">
               {liveLedger.tx_count} pledges · {formatMoney(liveLedger.total_myr, currency)} raised
             </span>
           )}
@@ -534,7 +448,7 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E7DFD3] text-[#5E564C]">
+              <tr className="border-b" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
                 <th className="py-2">Receipt</th>
                 <th className="py-2">Pet</th>
                 <th className="py-2">Donor</th>
@@ -543,17 +457,23 @@ export function ModelEconomics({ currency, ledger }: ModelEconomicsProps) {
                 <th className="py-2 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFE8DC]">
+            <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
               {(liveLedger?.recent_donations ?? []).map((tx) => (
                 <tr key={tx.id}>
-                  <td className="font-mono-num py-2 text-[#5E564C]">{tx.id}</td>
-                  <td className="py-2 font-semibold text-[#1F1C18]">{tx.pet_name}</td>
-                  <td className="py-2 text-[#5E564C]">{tx.donor_name}</td>
-                  <td className="py-2 text-[#5E564C]">{tx.items.join(', ')}</td>
-                  <td className="font-mono-num py-2 text-[11px] text-[#5E564C]">
+                  <td className="font-mono-num py-2" style={{ color: 'var(--text-muted)' }}>
+                    {tx.id}
+                  </td>
+                  <td className="py-2 font-semibold">{tx.pet_name}</td>
+                  <td className="py-2" style={{ color: 'var(--text-muted)' }}>
+                    {tx.donor_name}
+                  </td>
+                  <td className="py-2" style={{ color: 'var(--text-muted)' }}>
+                    {tx.items.join(', ')}
+                  </td>
+                  <td className="font-mono-num py-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     {tx.payment_method}
                   </td>
-                  <td className="font-mono-num py-2 text-right font-semibold text-[#1F6F5C]">
+                  <td className="font-mono-num py-2 text-right font-semibold text-[#10B981]">
                     {formatMoney(tx.amount_myr, currency)}
                   </td>
                 </tr>

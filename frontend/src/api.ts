@@ -29,6 +29,13 @@ export function formatAge(months: number): string {
   return rem === 0 ? `${yrs}y` : `${yrs}y ${rem}m`;
 }
 
+export function formatStayPct(p: number): string {
+  const pct = Math.round(p * 100);
+  if (pct >= 96) return '95%+';
+  if (pct <= 3) return '<5%';
+  return `${pct}%`;
+}
+
 async function handleJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let msg = `Request failed (${res.status})`;
@@ -155,4 +162,9 @@ export async function updateShelterAnimal(
 export async function fetchShelterAnalytics(): Promise<PortfolioAnalytics> {
   const res = await fetch('/api/shelter/analytics');
   return handleJson<PortfolioAnalytics>(res);
+}
+
+export async function fetchSpotlight(): Promise<{ items: PetSummary[] }> {
+  const res = await fetch('/api/spotlight');
+  return handleJson<{ items: PetSummary[] }>(res);
 }

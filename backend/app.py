@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -231,7 +232,7 @@ def api_pets(
     risk_tier: str = Query("all", pattern="^(all|urgent|moderate|fast)$"),
     state: str = Query("all"),
     search: str = Query(""),
-    sort: str = Query("urgency", pattern="^(urgency|budget_desc|pawpularity_desc|newest)$"),
+    sort: str = Query("urgency", pattern="^(urgency|risk_desc|budget_desc|pawpularity_desc|newest)$"),
     limit: int = Query(24, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ) -> dict[str, Any]:
@@ -294,6 +295,8 @@ def api_pets(
 
     filtered = df[mask]
     if sort == "urgency":
+        filtered = filtered.sort_values(by=["impact_score", "care_budget_myr"], ascending=[False, False])
+    elif sort == "risk_desc":
         filtered = filtered.sort_values(by=["p_stay_gt_30", "care_budget_myr"], ascending=[False, False])
     elif sort == "budget_desc":
         filtered = filtered.sort_values(by="care_budget_myr", ascending=False)
@@ -365,6 +368,57 @@ def api_pets(
         "offset": offset,
         "items": items,
     }
+
+
+@app.get("/api/spotlight")
+def api_spotlight(request: Request) -> dict[str, Any]:
+    """Return 4 photogenic high-need pets (Dogs & Cats) for the Command Center spotlight."""
+    eng = _get_engine(request)
+    raised_map = get_pet_raised_map(DEFAULT_DB_PATH)
+    df = eng.gallery_cat
+    pool = df[
+        (df["p_stay_gt_30"] >= 0.65)
+        & (df["pawpularity_score"] >= 42.0)
+        & (df["PhotoAmt"] >= 2)
+        & (df["Description"].str.len() >= 60)
+    ].sort_values(by="impact_score", ascending=False)
+
+    dogs = pool[pool["Type"] == "Dog"].head(2)
+    cats = pool[pool["Type"] == "Cat"].head(2)
+    picks = pd.concat([dogs.iloc[:1], cats.iloc[:1], dogs.iloc[1:2], cats.iloc[1:2]])
+
+    out = []
+    for _, row in picks.iterrows():
+        pid = str(row["PetID"])
+        raised = raised_map.get(pid, 0.0)
+        out.append(
+            {
+                "PetID": pid,
+                "Name": str(row["Name"]),
+                "Type": str(row["Type"]),
+                "BreedName": str(row["BreedName"]),
+                "Age": int(row["Age"]),
+                "Gender": str(row["Gender"]),
+                "StateName": str(row["StateName"]),
+                "Description": str(row["Description"]),
+                "Vaccinated": int(row["Vaccinated"]),
+                "Dewormed": int(row["Dewormed"]),
+                "Sterilized": int(row["Sterilized"]),
+                "Health": int(row["Health"]),
+                "PhotoAmt": int(row["PhotoAmt"]),
+                "p_stay_gt_30": round(float(row["p_stay_gt_30"]), 4),
+                "expected_days": float(row["expected_days"]),
+                "days_low": float(row["days_low"]),
+                "days_high": float(row["days_high"]),
+                "care_budget_myr": float(row["care_budget_myr"]),
+                "care_budget_usd": float(row["care_budget_usd"]),
+                "pawpularity_score": round(float(row["pawpularity_score"]), 1),
+                "risk_tier": str(row["risk_tier"]),
+                "raised_myr": raised,
+                "raised_usd": round(raised / MYR_PER_USD, 2),
+            }
+        )
+    return {"items": out}
 
 
 @app.get("/api/pets/{pet_id}")

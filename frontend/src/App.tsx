@@ -2,14 +2,22 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BarChart3,
-  Building2,
   Camera,
   ClipboardCheck,
+  Cpu,
   HeartHandshake,
   Kanban,
+  LayoutDashboard,
+  Menu,
+  Moon,
   PawPrint,
+  Search,
+  Sun,
+  X,
 } from 'lucide-react';
 import { fetchLedger, fetchOptions } from './api';
+import { CommandCenter } from './components/CommandCenter';
+import { CommandPalette } from './components/CommandPalette';
 import { ModelEconomics } from './components/ModelEconomics';
 import { AnimatedNumber } from './components/MotionPrimitives';
 import { RescueTwinStudio } from './components/RescueTwinStudio';
@@ -23,30 +31,101 @@ import type {
   DonationReceipt,
   LedgerSummary,
   OptionsResponse,
-  WorkspaceMode,
+  ThemeMode,
 } from './types';
 
+const NAV_GROUPS: {
+  label: string;
+  items: { id: AppTab; label: string; subtitle: string; icon: typeof LayoutDashboard }[];
+}[] = [
+  {
+    label: 'Overview',
+    items: [
+      {
+        id: 'command',
+        label: 'Command Center',
+        subtitle: 'Live shelter runway, cohorts & fundraising pulse',
+        icon: LayoutDashboard,
+      },
+    ],
+  },
+  {
+    label: 'Fundraising',
+    items: [
+      {
+        id: 'runway',
+        label: 'Sponsor Runway',
+        subtitle: 'Calibrated survival-priced micro-sponsorships',
+        icon: HeartHandshake,
+      },
+      {
+        id: 'twin',
+        label: 'Rescue Twin Studio',
+        subtitle: 'Visual doppelgänger match & keepsake card',
+        icon: Camera,
+      },
+    ],
+  },
+  {
+    label: 'Shelter Ops ERP',
+    items: [
+      {
+        id: 'tracker',
+        label: 'Animal Pipeline',
+        subtitle: 'Lifecycle Kanban board, roster & vet checklists',
+        icon: Kanban,
+      },
+      {
+        id: 'intake',
+        label: 'AI Smart Intake',
+        subtitle: 'Multimodal scoring, TreeSHAP & anti-fraud gate',
+        icon: ClipboardCheck,
+      },
+    ],
+  },
+  {
+    label: 'Intelligence',
+    items: [
+      {
+        id: 'economics',
+        label: 'Analytics & Unit Econ',
+        subtitle: 'Validation benchmarks, confounding & $0-API economics',
+        icon: BarChart3,
+      },
+    ],
+  },
+];
+
 export function App() {
-  const [workspace, setWorkspace] = useState<WorkspaceMode>('donor');
-  const [tab, setTab] = useState<AppTab>('runway');
+  const [tab, setTab] = useState<AppTab>('command');
   const [currency, setCurrency] = useState<Currency>('MYR');
+  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [options, setOptions] = useState<OptionsResponse | null>(null);
   const [ledger, setLedger] = useState<LedgerSummary | null>(null);
   const [activePetId, setActivePetId] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
     fetchOptions().then(setOptions).catch(() => {});
     fetchLedger().then((res) => setLedger(res.ledger)).catch(() => {});
   }, []);
 
-  const switchWorkspace = (ws: WorkspaceMode) => {
-    setWorkspace(ws);
-    if (ws === 'donor' && tab !== 'runway' && tab !== 'twin') setTab('runway');
-    if (ws === 'erp' && tab !== 'tracker' && tab !== 'intake' && tab !== 'economics') {
-      setTab('tracker');
-    }
-  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const handleDonated = (_receipt: DonationReceipt, nextLedger: LedgerSummary) => {
     setLedger(nextLedger);
@@ -57,119 +136,194 @@ export function App() {
     setRefreshKey((k) => k + 1);
   };
 
-  const donorTabs: { id: AppTab; label: string; icon: typeof HeartHandshake }[] = [
-    { id: 'runway', label: 'Sponsor Runway', icon: HeartHandshake },
-    { id: 'twin', label: 'Rescue Twin Studio', icon: Camera },
-  ];
-
-  const erpTabs: { id: AppTab; label: string; icon: typeof Kanban }[] = [
-    { id: 'tracker', label: 'Animal Tracker', icon: Kanban },
-    { id: 'intake', label: 'Smart Intake Studio', icon: ClipboardCheck },
-    { id: 'economics', label: 'Ops Analytics & Economics', icon: BarChart3 },
-  ];
-
-  const visibleTabs = workspace === 'donor' ? donorTabs : erpTabs;
+  const activeMeta =
+    NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === tab) ?? NAV_GROUPS[0].items[0];
   const raisedDisplay = ledger
     ? currency === 'USD'
       ? ledger.total_myr / 4.3
       : ledger.total_myr
     : 420;
 
-  return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1C18]">
-      <header className="sticky top-0 z-30 border-b border-[#E7DFD3] bg-[#FAF7F2]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D95D39] text-white shadow-xs">
-              <PawPrint className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="font-display text-lg font-semibold leading-none text-[#1F1C18]">
-                UntilHome <span className="text-[#5E564C]">+</span> Rescue Twin
-              </div>
-              <div className="mt-0.5 text-[11px] text-[#5E564C]">
-                PetFinder.my AI Fur Good · Shelter ERP &amp; Fundraising
-              </div>
+  const sidebarBody = (
+    <div className="flex h-full flex-col justify-between p-4">
+      <div>
+        <div className="flex items-center gap-2.5 px-2 py-1.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#09090B] text-white shadow-xs dark:bg-white dark:text-[#09090B]">
+            <PawPrint className="h-4 w-4 text-[#F95738]" />
+          </div>
+          <div>
+            <div className="font-display text-sm font-bold leading-none">UntilHome</div>
+            <div className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              Rescue Twin · AI Fur Good
             </div>
           </div>
+        </div>
 
-          {/* Dual-Workspace Mode Switcher */}
-          <div className="order-3 flex w-full flex-wrap items-center justify-between gap-2 border-t border-[#EFE8DC] pt-2 lg:order-2 lg:w-auto lg:border-t-0 lg:pt-0">
-            <div className="inline-flex rounded-xl border border-[#E7DFD3] bg-white p-0.5 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => switchWorkspace('donor')}
-                className={`relative rounded-lg px-3 py-1.5 transition ${
-                  workspace === 'donor' ? 'text-white' : 'text-[#5E564C] hover:text-[#1F1C18]'
-                }`}
+        <div className="mt-6 space-y-5">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label}>
+              <div
+                className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--text-muted)' }}
               >
-                {workspace === 'donor' && (
-                  <motion.span
-                    layoutId="ws-pill"
-                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-lg bg-[#D95D39]"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <HeartHandshake className="h-3.5 w-3.5" /> Donor &amp; Twin Portal
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => switchWorkspace('erp')}
-                className={`relative rounded-lg px-3 py-1.5 transition ${
-                  workspace === 'erp' ? 'text-white' : 'text-[#5E564C] hover:text-[#1F1C18]'
-                }`}
-              >
-                {workspace === 'erp' && (
-                  <motion.span
-                    layoutId="ws-pill"
-                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-lg bg-[#1F6F5C]"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <Building2 className="h-3.5 w-3.5" /> Shelter Ops ERP
-                </span>
-              </button>
-            </div>
-
-            <nav className="flex gap-1 overflow-x-auto">
-              {visibleTabs.map((item) => {
-                const Icon = item.icon;
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setTab(item.id)}
-                    className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                      active ? 'text-white' : 'text-[#5E564C] hover:bg-white hover:text-[#1F1C18]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="subtab-pill"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[#1F1C18]"
+                {group.label}
+              </div>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setTab(item.id);
+                        setMobileNavOpen(false);
+                      }}
+                      className="relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium transition"
+                      style={{
+                        color: active ? 'var(--text-primary)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="sidebar-pill"
+                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                          className="studio-subtle absolute inset-0 rounded-xl shadow-2xs"
+                        />
+                      )}
+                      <Icon
+                        className={`relative z-10 h-4 w-4 ${
+                          active ? 'text-[#10B981]' : 'opacity-75'
+                        }`}
                       />
-                    )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
-                      <Icon className="h-3.5 w-3.5" />
-                      {item.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
+                      <span className="relative z-10 font-semibold">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="studio-subtle rounded-xl p-3 text-[11px]">
+          <div className="flex items-center justify-between font-semibold">
+            <span className="inline-flex items-center gap-1.5">
+              <Cpu className="h-3.5 w-3.5 text-[#10B981]" /> Pure CPU ONNX
+            </span>
+            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+          </div>
+          <div className="font-mono-num mt-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            MobileNetV3 · 2.6 ms · $0 API
+          </div>
+        </div>
+        <div className="px-2 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+          <a
+            href="https://github.com/nsuderman/petfinder-ai-fur-good"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:opacity-80"
+          >
+            GitHub Repo
+          </a>{' '}
+          · Sandbox Checkout
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="bg-dot-grid flex min-h-screen">
+      {/* Fixed Left Desktop Sidebar */}
+      <aside
+        className="sticky top-0 hidden h-screen w-[236px] shrink-0 border-r lg:block"
+        style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+      >
+        {sidebarBody}
+      </aside>
+
+      {/* Mobile Slide-Out Sidebar */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMobileNavOpen(false)}
+            className="fixed inset-0 z-50 bg-black/50 lg:hidden"
+          >
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 340, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative h-full w-64 border-r"
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+            >
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                className="studio-subtle absolute right-3 top-3 rounded-lg p-1.5"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              {sidebarBody}
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Single-Row Top Bar */}
+        <header
+          className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md sm:px-6"
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="studio-subtle rounded-lg p-1.5 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-sm font-semibold sm:text-base">
+                {activeMeta.label}
+              </h1>
+              <p className="hidden truncate text-[11px] sm:block" style={{ color: 'var(--text-muted)' }}>
+                {activeMeta.subtitle}
+              </p>
+            </div>
           </div>
 
-          <div className="order-2 flex items-center gap-2 lg:order-3">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="studio-subtle hidden items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition hover:border-[var(--border-strong)] md:inline-flex"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Quick search pets or views...</span>
+            <kbd
+              className="font-mono-num rounded border px-1.5 py-0.5 text-[10px]"
+              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}
+            >
+              ⌘K
+            </kbd>
+          </button>
+
+          <div className="flex shrink-0 items-center gap-2">
             {ledger && (
-              <div className="hidden items-center gap-1.5 rounded-xl border border-[#E7DFD3] bg-white px-3 py-1.5 text-xs sm:inline-flex">
-                <span className="h-2 w-2 rounded-full bg-[#1F6F5C]" />
-                <span className="text-[#5E564C]">Simulated Raised:</span>
-                <strong className="text-[#1F6F5C]">
+              <div className="studio-subtle hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:inline-flex">
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                <span style={{ color: 'var(--text-muted)' }}>Raised:</span>
+                <strong className="text-[#10B981]">
                   <AnimatedNumber
                     value={raisedDisplay}
                     decimals={2}
@@ -178,80 +332,94 @@ export function App() {
                 </strong>
               </div>
             )}
-            <div className="inline-flex rounded-xl border border-[#E7DFD3] bg-white p-0.5 text-xs font-semibold">
+
+            <div className="studio-subtle inline-flex rounded-xl p-0.5 text-[11px] font-semibold">
               {(['MYR', 'USD'] as Currency[]).map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setCurrency(c)}
-                  className={`rounded-lg px-2.5 py-1 transition ${
-                    currency === c ? 'bg-[#1F1C18] text-white' : 'text-[#5E564C]'
+                  className={`rounded-lg px-2 py-1 transition ${
+                    currency === c ? 'bg-[var(--bg-card)] shadow-2xs' : 'opacity-65'
                   }`}
                 >
                   {c}
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              className="studio-subtle rounded-xl p-2 transition hover:border-[var(--border-strong)]"
+              aria-label="Toggle Light/Dark theme"
+              title="Toggle Light / Dark theme"
+            >
+              {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-          >
-            {tab === 'runway' && (
-              <SponsorRunway
-                currency={currency}
-                states={options?.states ?? []}
-                refreshKey={refreshKey}
-                onSelectPet={(id) => setActivePetId(id)}
-              />
-            )}
-            {tab === 'twin' && (
-              <RescueTwinStudio
-                currency={currency}
-                onSponsorPet={(id) => setActivePetId(id)}
-                onDonated={handleDonated}
-              />
-            )}
-            {tab === 'tracker' && (
-              <ShelterTracker
-                currency={currency}
-                refreshKey={refreshKey}
-                onSponsorPet={(id) => setActivePetId(id)}
-                onGoToIntake={() => setTab('intake')}
-              />
-            )}
-            {tab === 'intake' && (
-              <RescuerIntake
-                currency={currency}
-                options={options}
-                onPublished={handlePublished}
-              />
-            )}
-            {tab === 'economics' && <ModelEconomics currency={currency} ledger={ledger} />}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+        <main className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-6 sm:px-6">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
+            >
+              {tab === 'command' && (
+                <CommandCenter
+                  currency={currency}
+                  ledger={ledger}
+                  refreshKey={refreshKey}
+                  onNavigate={setTab}
+                  onSelectPet={(id) => setActivePetId(id)}
+                />
+              )}
+              {tab === 'runway' && (
+                <SponsorRunway
+                  currency={currency}
+                  states={options?.states ?? []}
+                  refreshKey={refreshKey}
+                  onSelectPet={(id) => setActivePetId(id)}
+                />
+              )}
+              {tab === 'twin' && (
+                <RescueTwinStudio
+                  currency={currency}
+                  onSponsorPet={(id) => setActivePetId(id)}
+                  onDonated={handleDonated}
+                />
+              )}
+              {tab === 'tracker' && (
+                <ShelterTracker
+                  currency={currency}
+                  refreshKey={refreshKey}
+                  onSponsorPet={(id) => setActivePetId(id)}
+                  onGoToIntake={() => setTab('intake')}
+                />
+              )}
+              {tab === 'intake' && (
+                <RescuerIntake
+                  currency={currency}
+                  options={options}
+                  onPublished={handlePublished}
+                />
+              )}
+              {tab === 'economics' && <ModelEconomics currency={currency} ledger={ledger} />}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
 
-      <footer className="border-t border-[#E7DFD3] bg-white/70 py-5 text-center text-xs text-[#5E564C]">
-        Built on PetFinder.my starter datasets (no live scraping) · Simulated payment hooks for
-        hackathon evaluation ·{' '}
-        <a
-          href="https://github.com/nsuderman/petfinder-ai-fur-good"
-          target="_blank"
-          rel="noreferrer"
-          className="font-semibold text-[#1F1C18] underline"
-        >
-          GitHub Repository
-        </a>
-      </footer>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={setTab}
+        onSponsorPet={(id) => setActivePetId(id)}
+      />
 
       <SponsorModal
         petId={activePetId}

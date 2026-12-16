@@ -1,24 +1,75 @@
 @import "tailwindcss";
 
+:root {
+  --bg-canvas: #F7F8FA;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F1F3F6;
+  --bg-elevated: #FFFFFF;
+  --border: #E4E4E7;
+  --border-strong: #D4D4D8;
+  --text-primary: #09090B;
+  --text-muted: #71717A;
+  --accent-emerald: #10B981;
+  --accent-teal: #0D9488;
+  --accent-coral: #F95738;
+  --accent-amber: #F59E0B;
+  --accent-cyan: #0EA5E9;
+  --dot-color: rgba(9, 9, 11, 0.065);
+  --tooltip-bg: #09090B;
+  --tooltip-text: #FAFAFA;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #09090B;
+  --bg-card: #111113;
+  --bg-subtle: #18181B;
+  --bg-elevated: #16161A;
+  --border: #27272A;
+  --border-strong: #3F3F46;
+  --text-primary: #FAFAFA;
+  --text-muted: #A1A1AA;
+  --accent-emerald: #34D399;
+  --accent-teal: #2DD4BF;
+  --accent-coral: #FF6B4A;
+  --accent-amber: #FBBF24;
+  --accent-cyan: #38BDF8;
+  --dot-color: rgba(255, 255, 255, 0.06);
+  --tooltip-bg: #18181B;
+  --tooltip-text: #FAFAFA;
+}
+
 @layer base {
-  :root {
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  }
-
   body {
-    font-family: var(--font-sans);
-    background-color: #FAF7F2;
-    color: #1F1C18;
+    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.025em;
   }
 
   .font-mono-num {
-    font-family: var(--font-mono);
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.studio-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.studio-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
 }

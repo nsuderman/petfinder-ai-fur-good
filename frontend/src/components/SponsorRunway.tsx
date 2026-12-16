@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Heart, MapPin, Search, Sparkles } from 'lucide-react';
-import { fetchPets, formatAge, formatMoney } from '../api';
+import { Heart, MapPin, Search } from 'lucide-react';
+import { fetchPets, formatAge, formatMoney, formatStayPct } from '../api';
 import type { Currency, PetSummary } from '../types';
 import { SpotlightCard } from './MotionPrimitives';
 
@@ -54,63 +54,69 @@ export function SponsorRunway({
   }, [species, riskTier, stateName, search, sort, offset, refreshKey]);
 
   const riskBadge = (tier: PetSummary['risk_tier'], p: number) => {
-    const pct = Math.round(p * 100);
+    const label = formatStayPct(p);
     if (tier === 'urgent') {
       return (
-        <span className="rounded-full bg-[#D95D39] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-          Urgent Runway · {pct}% &gt;30d
+        <span className="rounded-full bg-[#F95738] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+          Urgent · {label} &gt;30d
         </span>
       );
     }
     if (tier === 'moderate') {
       return (
-        <span className="rounded-full bg-[#C7821A]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#99620D]">
-          Elevated · {pct}% &gt;30d
+        <span className="rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+          Elevated · {label} &gt;30d
         </span>
       );
     }
     return (
-      <span className="rounded-full bg-[#1F6F5C]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#1F6F5C]">
-        Starter Kit · {pct}% &gt;30d
+      <span className="rounded-full bg-[#10B981] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+        Starter · {label} &gt;30d
       </span>
     );
   };
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-[#E7DFD3] bg-white p-6 sm:p-7">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] px-3 py-1 text-xs font-semibold text-[#1F6F5C]">
-              <Sparkles className="h-3.5 w-3.5" /> Calibrated Survival-Priced Care Sponsorships
-            </div>
-            <h2 className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-[#1F1C18] sm:text-3xl">
-              Fund the pets facing the longest shelter waits.
+    <div className="space-y-5">
+      {/* Compact Filter & Segmented Controls Bar (Zero Clipping) */}
+      <section className="studio-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-semibold">
+              Survival-Priced Care Sponsorships
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#5E564C]">
-              Generic donate buttons convert poorly and send money to animals adopted in 48 hours.
-              UntilHome uses a calibrated multimodal LightGBM survival model to predict expected
-              shelter stay and turn it into tangible kibble weeks and need-based vet micro-grants.
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              {total.toLocaleString()} calibrated shelter listings ranked by long-stay urgency &amp;
+              profile clarity.
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-4 rounded-xl border border-[#EFE8DC] bg-[#FAF7F2] px-4 py-3 text-xs">
-            <div>
-              <div className="text-[#5E564C]">Catalog Indexed</div>
-              <div className="font-mono-num text-base font-semibold text-[#1F1C18]">
-                {total.toLocaleString()} pets
-              </div>
-            </div>
-            <div className="h-8 w-px bg-[#E7DFD3]" />
-            <div>
-              <div className="text-[#5E564C]">Model ECE</div>
-              <div className="font-mono-num text-base font-semibold text-[#1F6F5C]">0.0054</div>
-            </div>
+          <div className="inline-flex rounded-xl border p-0.5 text-xs font-semibold" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>
+            {(['all', 'Dog', 'Cat'] as const).map((sp) => (
+              <button
+                key={sp}
+                type="button"
+                onClick={() => {
+                  setOffset(0);
+                  setSpecies(sp);
+                }}
+                className={`rounded-lg px-3 py-1.5 transition ${
+                  species === sp
+                    ? 'bg-[var(--bg-card)] shadow-xs'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                {sp === 'all' ? 'All Pets' : `${sp}s`}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 border-t border-[#EFE8DC] pt-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#5E564C]" />
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="relative lg:col-span-5">
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4"
+              style={{ color: 'var(--text-muted)' }}
+            />
             <input
               type="text"
               value={search}
@@ -119,77 +125,61 @@ export function SponsorRunway({
                 setSearch(e.target.value);
               }}
               placeholder="Search name, breed, state, or PetID..."
-              className="w-full rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#D95D39]"
+              className="studio-subtle w-full rounded-xl py-2 pl-9 pr-3 text-xs outline-none focus:border-[#10B981]"
             />
           </div>
-          <select
-            value={species}
-            onChange={(e) => {
-              setOffset(0);
-              setSpecies(e.target.value);
-            }}
-            className="rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-3 py-2 text-sm outline-none"
-          >
-            <option value="all">All Species</option>
-            <option value="Dog">Dogs</option>
-            <option value="Cat">Cats</option>
-          </select>
           <select
             value={riskTier}
             onChange={(e) => {
               setOffset(0);
               setRiskTier(e.target.value);
             }}
-            className="rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-3 py-2 text-sm outline-none"
+            className="studio-subtle rounded-xl px-3 py-2 text-xs outline-none lg:col-span-3"
           >
             <option value="all">All Risk Tiers</option>
             <option value="urgent">Urgent (&ge;65% &gt;30d)</option>
             <option value="moderate">Elevated (42–64%)</option>
-            <option value="fast">Fast Mover (&lt;42%)</option>
+            <option value="fast">Starter (&lt;42%)</option>
           </select>
-          <div className="flex gap-2">
-            <select
-              value={stateName}
-              onChange={(e) => {
-                setOffset(0);
-                setStateName(e.target.value);
-              }}
-              className="w-1/2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
-            >
-              <option value="all">All States</option>
-              {states.map((s) => (
-                <option key={s.StateID} value={s.StateName}>
-                  {s.StateName}
-                </option>
-              ))}
-            </select>
-            <select
-              value={sort}
-              onChange={(e) => {
-                setOffset(0);
-                setSort(e.target.value);
-              }}
-              className="w-1/2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] px-2.5 py-2 text-sm outline-none"
-            >
-              <option value="urgency">Most Urgent</option>
-              <option value="budget_desc">Highest Budget</option>
-              <option value="pawpularity_desc">Top Appeal</option>
-            </select>
-          </div>
+          <select
+            value={stateName}
+            onChange={(e) => {
+              setOffset(0);
+              setStateName(e.target.value);
+            }}
+            className="studio-subtle rounded-xl px-3 py-2 text-xs outline-none lg:col-span-2"
+          >
+            <option value="all">All States</option>
+            {states.map((s) => (
+              <option key={s.StateID} value={s.StateName}>
+                {s.StateName}
+              </option>
+            ))}
+          </select>
+          <select
+            value={sort}
+            onChange={(e) => {
+              setOffset(0);
+              setSort(e.target.value);
+            }}
+            className="studio-subtle rounded-xl px-3 py-2 text-xs outline-none lg:col-span-2"
+          >
+            <option value="urgency">Impact + Clarity</option>
+            <option value="risk_desc">Highest Wait Risk</option>
+            <option value="budget_desc">Highest Care Budget</option>
+            <option value="pawpularity_desc">Top Appeal</option>
+          </select>
         </div>
       </section>
 
       {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="h-96 animate-pulse rounded-2xl border border-[#E7DFD3] bg-white/70"
-            />
+            <div key={idx} className="studio-card h-96 animate-pulse" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-[#E7DFD3] bg-white p-12 text-center text-sm text-[#5E564C]">
+        <div className="studio-card p-12 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
           No shelter pets matched those filters. Try resetting your search or state filter.
         </div>
       ) : (
@@ -208,7 +198,7 @@ export function SponsorRunway({
             return (
               <SpotlightCard key={pet.PetID} className="group flex flex-col">
                 <div className="flex h-full flex-col">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFE8DC]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-subtle)]">
                     <img
                       src={`/api/pet-image/${pet.PetID}`}
                       alt={pet.Name}
@@ -218,32 +208,38 @@ export function SponsorRunway({
                     <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                       {riskBadge(pet.risk_tier, pet.p_stay_gt_30)}
                       {pet.is_published_campaign && (
-                        <span className="rounded-full bg-[#1F1C18] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                          New Listing
+                        <span className="rounded-full bg-[#09090B] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                          New Intake
                         </span>
                       )}
                     </div>
-                    <div className="font-mono-num absolute bottom-2.5 right-2.5 rounded-lg bg-[#1F1C18]/80 px-2 py-0.5 text-[11px] text-white backdrop-blur-xs">
+                    <div className="font-mono-num absolute bottom-2.5 right-2.5 rounded-lg bg-black/75 px-2 py-0.5 text-[11px] text-white backdrop-blur-xs">
                       Appeal {Math.round(pet.pawpularity_score)}/100
                     </div>
                   </div>
 
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-display text-lg font-semibold text-[#1F1C18]">
+                      <div className="min-w-0">
+                        <h3 className="truncate font-display text-base font-semibold">
                           {pet.Name}
                         </h3>
-                        <p className="text-xs text-[#5E564C]">
+                        <p className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>
                           {pet.Type} · {pet.BreedName} · {formatAge(pet.Age)}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#5E564C]">
+                      <span
+                        className="inline-flex shrink-0 items-center gap-1 text-[11px]"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
                         <MapPin className="h-3 w-3" /> {pet.StateName}
                       </span>
                     </div>
 
-                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#5E564C]">
+                    <p
+                      className="mt-2.5 line-clamp-2 text-xs leading-relaxed"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
                       {pet.Description || 'Awaiting a caring family and monthly food support.'}
                     </p>
 
@@ -252,7 +248,8 @@ export function SponsorRunway({
                         {unmetPills.slice(0, 3).map((pill) => (
                           <span
                             key={pill}
-                            className="rounded-md border border-[#E7DFD3] bg-[#FAF7F2] px-2 py-0.5 text-[10px] font-medium text-[#5E564C]"
+                            className="studio-subtle rounded-md px-2 py-0.5 text-[10px] font-medium"
+                            style={{ color: 'var(--text-muted)' }}
                           >
                             {pill}
                           </span>
@@ -262,20 +259,20 @@ export function SponsorRunway({
 
                     <div className="mt-auto pt-4">
                       <div className="flex items-baseline justify-between text-xs">
-                        <span className="text-[#5E564C]">
-                          Est. stay{' '}
-                          <strong className="font-mono-num text-[#1F1C18]">
+                        <span style={{ color: 'var(--text-muted)' }}>
+                          Est.{' '}
+                          <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
                             {Math.round(pet.days_low)}–{Math.round(pet.days_high)}d
                           </strong>
                         </span>
-                        <span className="font-mono-num font-semibold text-[#1F6F5C]">
+                        <span className="font-mono-num font-semibold text-[#10B981]">
                           {formatMoney(pet.raised_myr, currency)} /{' '}
                           {formatMoney(pet.care_budget_myr, currency)}
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC]">
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                         <div
-                          className="h-full rounded-full bg-[#1F6F5C] transition-all"
+                          className="h-full rounded-full bg-[#10B981] transition-all"
                           style={{ width: `${Math.max(4, pctFunded)}%` }}
                         />
                       </div>
@@ -283,9 +280,14 @@ export function SponsorRunway({
                       <button
                         type="button"
                         onClick={() => onSelectPet(pet.PetID)}
-                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#1F1C18] bg-[#FAF7F2] py-2.5 text-xs font-semibold text-[#1F1C18] transition hover:bg-[#1F1C18] hover:text-white"
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition hover:opacity-90"
+                        style={{
+                          borderColor: 'var(--border-strong)',
+                          backgroundColor: 'var(--text-primary)',
+                          color: 'var(--bg-card)',
+                        }}
                       >
-                        <Heart className="h-3.5 w-3.5 text-[#D95D39]" /> Sponsor Care Runway
+                        <Heart className="h-3.5 w-3.5 text-[#F95738]" /> Sponsor Care Runway
                       </button>
                     </div>
                   </div>
@@ -297,18 +299,24 @@ export function SponsorRunway({
       )}
 
       {total > limit && (
-        <div className="flex items-center justify-between rounded-2xl border border-[#E7DFD3] bg-white px-5 py-3 text-xs text-[#5E564C]">
+        <div
+          className="studio-card flex items-center justify-between px-5 py-3 text-xs"
+          style={{ color: 'var(--text-muted)' }}
+        >
           <span>
-            Showing <strong className="text-[#1F1C18]">{offset + 1}</strong>–
-            <strong className="text-[#1F1C18]">{Math.min(offset + limit, total)}</strong> of{' '}
-            {total.toLocaleString()}
+            Showing <strong style={{ color: 'var(--text-primary)' }}>{offset + 1}</strong>–
+            <strong style={{ color: 'var(--text-primary)' }}>
+              {Math.min(offset + limit, total)}
+            </strong>{' '}
+            of {total.toLocaleString()}
           </span>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={offset === 0}
               onClick={() => setOffset((o) => Math.max(0, o - limit))}
-              className="rounded-lg border border-[#E7DFD3] px-3 py-1.5 font-semibold text-[#1F1C18] disabled:opacity-40"
+              className="studio-subtle rounded-lg px-3 py-1.5 font-semibold disabled:opacity-40"
+              style={{ color: 'var(--text-primary)' }}
             >
               Previous
             </button>
@@ -316,7 +324,8 @@ export function SponsorRunway({
               type="button"
               disabled={offset + limit >= total}
               onClick={() => setOffset((o) => o + limit)}
-              className="rounded-lg border border-[#E7DFD3] px-3 py-1.5 font-semibold text-[#1F1C18] disabled:opacity-40"
+              className="studio-subtle rounded-lg px-3 py-1.5 font-semibold disabled:opacity-40"
+              style={{ color: 'var(--text-primary)' }}
             >
               Next
             </button>
