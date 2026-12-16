@@ -590,7 +590,7 @@ def train_model1_adoption(
     quartiles = pd.qcut(exp_days_all, q=4, labels=["Q1_Fastest", "Q2_Moderate", "Q3_Elevated", "Q4_Longest"])
     runway_cal = []
     for ql in ["Q1_Fastest", "Q2_Moderate", "Q3_Elevated", "Q4_Longest"]:
-        m = (quartiles == ql).to_numpy()
+        m = np.asarray(quartiles == ql, dtype=bool)
         runway_cal.append(
             {
                 "quartile": ql,

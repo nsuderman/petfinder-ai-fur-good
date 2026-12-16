@@ -1,0 +1,438 @@
+{
+  "vision_config": {
+    "short_name": "mobilenetv3",
+    "model_name": "mobilenetv3_large_100",
+    "emb_dim": 1280,
+    "quantized_int8": false,
+    "size_mb": 16.02182388305664,
+    "cpu_latency_ms": 2.574709986220114,
+    "img_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "cross_dataset_leakage_audit": {
+    "paw_images_checked": 9912,
+    "adopt_images_checked": 14652,
+    "exact_phash_overlap": 1525,
+    "near_phash_d6_overlap": 1654
+  },
+  "model2_pawpularity": {
+    "ridge_oof": {
+      "rmse": 18.381998422539986,
+      "mae": 13.570022708086164,
+      "spearman_rho": 0.4005541885668258,
+      "r2": 0.20304715661238204
+    },
+    "lgbm_oof": {
+      "rmse": 18.36408113102564,
+      "mae": 13.505266673970693,
+      "spearman_rho": 0.3913346081146236,
+      "r2": 0.20460001032994968
+    },
+    "blend_50_50_oof": {
+      "rmse": 18.265950549633807,
+      "mae": 13.439838635010267,
+      "spearman_rho": 0.4094660129794263,
+      "r2": 0.21307792110647716
+    },
+    "blend_nested_opt_oof": {
+      "rmse": 18.26794629094837,
+      "mae": 13.440321233269547,
+      "spearman_rho": 0.40917951655555757,
+      "r2": 0.21290595319316175
+    },
+    "mean_ridge_weight": 0.47000000000000003,
+    "chosen_alphas": [
+      10.0,
+      10.0,
+      10.0,
+      10.0,
+      10.0
+    ],
+    "flag_oof_roc_auc": {
+      "Subject Focus": 0.9020070342000869,
+      "Eyes": 0.8299879752961741,
+      "Face": 0.8912715476815726,
+      "Near": 0.9391969534551861,
+      "Action": 0.6509464357217337,
+      "Accessory": 0.8728738275613276,
+      "Group": 0.9014818785103663,
+      "Collage": 0.9686748053786269,
+      "Human": 0.9385744491254617,
+      "Occlusion": 0.9322226537892159,
+      "Info": 0.9250170188920768,
+      "Blur": 0.8409762333760199
+    },
+    "mean_flag_roc_auc": 0.8827692344156541
+  },
+  "model1_adoption": {
+    "oof_metrics": {
+      "log_loss": 1.3478615201260828,
+      "qwk_argmax": 0.36871618316098553,
+      "qwk_nested_opt": 0.41471567462151526,
+      "stay30_auc_raw": 0.710895223763055,
+      "stay30_brier_raw": 0.21651717076112306,
+      "stay30_ece_raw": 0.01980738856113555,
+      "stay30_auc_cal": 0.7090947178468912,
+      "stay30_brier_cal": 0.2162667055014327,
+      "stay30_ece_cal": 0.005427050296695144,
+      "not_adopted_100d_auc": 0.7741430235238336,
+      "not_adopted_100d_brier": 0.16298272615938045
+    },
+    "error_analysis_slices": {
+      "species_dog": {
+        "count": 8132,
+        "actual_stay30_rate": 0.5365223807181505,
+        "log_loss": 1.3132830154359878,
+        "qwk_nested_opt": 0.434408429048198,
+        "stay30_brier_cal": 0.21280814479193738,
+        "stay30_ece_cal": 0.008078424753619105
+      },
+      "species_cat": {
+        "count": 6861,
+        "actual_stay30_rate": 0.4508089199825098,
+        "log_loss": 1.3888456915500516,
+        "qwk_nested_opt": 0.3727822225765376,
+        "stay30_brier_cal": 0.2203659644563396,
+        "stay30_ece_cal": 0.01097923412385417
+      },
+      "age_0_3m": {
+        "count": 7952,
+        "actual_stay30_rate": 0.4098340040241449,
+        "log_loss": 1.3883633029110756,
+        "qwk_nested_opt": 0.3121119337257582,
+        "stay30_brier_cal": 0.22163023190770229,
+        "stay30_ece_cal": 0.009547527513719482
+      },
+      "age_4_12m": {
+        "count": 4259,
+        "actual_stay30_rate": 0.5945057525240667,
+        "log_loss": 1.3186102677542417,
+        "qwk_nested_opt": 0.3513726596424851,
+        "stay30_brier_cal": 0.2163504399562012,
+        "stay30_ece_cal": 0.017335609019419516
+      },
+      "age_13_36m": {
+        "count": 1824,
+        "actual_stay30_rate": 0.6206140350877193,
+        "log_loss": 1.2583490354599816,
+        "qwk_nested_opt": 0.4677281449602919,
+        "stay30_brier_cal": 0.19596474547647652,
+        "stay30_ece_cal": 0.03483542496601805
+      },
+      "age_37m_plus": {
+        "count": 958,
+        "actual_stay30_rate": 0.5563674321503131,
+        "log_loss": 1.3121430223978732,
+        "qwk_nested_opt": 0.4565557702106511,
+        "stay30_brier_cal": 0.21002807090853648,
+        "stay30_ece_cal": 0.028309295929905602
+      },
+      "desc_missing": {
+        "count": 13,
+        "actual_stay30_rate": 0.46153846153846156,
+        "log_loss": 1.269976350074344,
+        "qwk_nested_opt": 0.5336322869955157,
+        "stay30_brier_cal": 0.2102928500793388,
+        "stay30_ece_cal": 0.1721331924320556
+      },
+      "desc_present": {
+        "count": 14980,
+        "actual_stay30_rate": 0.49732977303070763,
+        "log_loss": 1.3479291107275961,
+        "qwk_nested_opt": 0.41460082284880495,
+        "stay30_brier_cal": 0.2162718897551368,
+        "stay30_ece_cal": 0.005319453059592722
+      },
+      "photo_amt_0": {
+        "count": 341,
+        "actual_stay30_rate": 0.7243401759530792,
+        "log_loss": 1.1407560877635965,
+        "qwk_nested_opt": 0.1411070342728321,
+        "stay30_brier_cal": 0.18852139973100385,
+        "stay30_ece_cal": 0.042392704862576396
+      },
+      "photo_amt_gt0": {
+        "count": 14652,
+        "actual_stay30_rate": 0.492014742014742,
+        "log_loss": 1.3526815414498343,
+        "qwk_nested_opt": 0.41312917488748246,
+        "stay30_brier_cal": 0.2169124295846784,
+        "stay30_ece_cal": 0.005609529115027451
+      }
+    },
+    "care_runway_calibration": [
+      {
+        "quartile": "Q1_Fastest",
+        "count": 3749,
+        "pred_p_stay30": 0.28055130168731807,
+        "actual_p_stay30": 0.27180581488396904,
+        "pred_expected_days": 30.416110201180953,
+        "actual_p_100d": 0.0714857295278741
+      },
+      {
+        "quartile": "Q2_Moderate",
+        "count": 3748,
+        "pred_p_stay30": 0.40053255186218134,
+        "actual_p_stay30": 0.4074172892209178,
+        "pred_expected_days": 42.14387317841675,
+        "actual_p_100d": 0.1715581643543223
+      },
+      {
+        "quartile": "Q3_Elevated",
+        "count": 3748,
+        "pred_p_stay30": 0.5649562708244038,
+        "actual_p_stay30": 0.567769477054429,
+        "pred_expected_days": 58.74065820668235,
+        "actual_p_100d": 0.3113660618996798
+      },
+      {
+        "quartile": "Q4_Longest",
+        "count": 3748,
+        "pred_p_stay30": 0.7441113026096733,
+        "actual_p_stay30": 0.7422625400213447,
+        "pred_expected_days": 81.96915584008127,
+        "actual_p_100d": 0.5653681963713981
+      }
+    ],
+    "top_feature_importances_gain": [
+      {
+        "feature": "Age",
+        "gain": 10553.09391760826
+      },
+      {
+        "feature": "pawpularity_pred",
+        "gain": 7849.26734957695
+      },
+      {
+        "feature": "Breed1_te_speed",
+        "gain": 6828.264212036133
+      },
+      {
+        "feature": "photo_per_pet",
+        "gain": 5020.21420044899
+      },
+      {
+        "feature": "svd_3",
+        "gain": 3532.0313750743867
+      },
+      {
+        "feature": "desc_upper_ratio",
+        "gain": 3054.287311029434
+      },
+      {
+        "feature": "svd_9",
+        "gain": 2949.223113298416
+      },
+      {
+        "feature": "vpca_5",
+        "gain": 2933.9222147941587
+      },
+      {
+        "feature": "svd_8",
+        "gain": 2785.5060483932493
+      },
+      {
+        "feature": "age_log1p",
+        "gain": 2737.7350584983824
+      },
+      {
+        "feature": "vpca_0",
+        "gain": 2717.3258700847623
+      },
+      {
+        "feature": "svd_1",
+        "gain": 2689.4847737789155
+      },
+      {
+        "feature": "img_height",
+        "gain": 2569.66441078186
+      },
+      {
+        "feature": "svd_26",
+        "gain": 2541.34027428627
+      },
+      {
+        "feature": "Sterilized",
+        "gain": 2484.346239757538
+      }
+    ]
+  },
+  "model3_and_model4": {
+    "gallery_count": 14652,
+    "species_oof_auc": 0.9986665911634349,
+    "species_oof_acc": 0.9865547365547366,
+    "ood_threshold_p1": 0.3487739562988281,
+    "ood_p5": 0.4107095003128052,
+    "ood_median": 0.5682414770126343,
+    "isolation_forest_normal_flag_rate": 0.030014006536383645,
+    "adversarial_extreme_fee_flagged": true,
+    "adversarial_bulk_30_flagged": false,
+    "adversarial_extreme_age_video_flagged": true,
+    "legit_control_flagged": false,
+    "dup_phash_probe_min_dist": 0,
+    "dup_desc_probe_max_cos": 0.9999999999999998
+  },
+  "backbone_benchmark": {
+    "candidates": {
+      "mobilenetv3": {
+        "model_name": "mobilenetv3_large_100",
+        "emb_dim": 1280,
+        "pawpularity_oof_rmse": 18.378822208756947,
+        "pawpularity_oof_spearman": 0.4006724895759955,
+        "species_probe_auc": 0.9986665911634349,
+        "twin_species_precision_at_3": 0.9742469742469744,
+        "twin_purebreed_precision_at_5": 0.396668316015174,
+        "config": {
+          "img_size": 224,
+          "crop_pct": 0.875,
+          "interpolation": "bicubic",
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        },
+        "fp32_size_mb": 16.02182388305664,
+        "fp32_cpu_median_ms": 2.574709986220114,
+        "min_cosine_parity_vs_pt": 0.9999997019767761,
+        "mean_cosine_parity_vs_pt": 1.0000000298023224
+      },
+      "clip_vit_b32": {
+        "model_name": "vit_base_patch32_clip_224.openai",
+        "emb_dim": 768,
+        "pawpularity_oof_rmse": 18.008506310174898,
+        "pawpularity_oof_spearman": 0.44159874459777254,
+        "species_probe_auc": 0.9991323883120697,
+        "twin_species_precision_at_3": 0.9870552370552371,
+        "twin_purebreed_precision_at_5": 0.3570839518390236,
+        "config": {
+          "img_size": 224,
+          "crop_pct": 0.9,
+          "interpolation": "bicubic",
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ]
+        },
+        "fp32_size_mb": 333.76665687561035,
+        "fp32_cpu_median_ms": 38.09197050577495,
+        "min_cosine_parity_vs_pt": 0.9999995231628418,
+        "mean_cosine_parity_vs_pt": 0.9999998956918716
+      }
+    },
+    "winner": "mobilenetv3",
+    "rmse_gain_clip_over_mobilenet": 0.3703158985820494,
+    "int8_evaluation": {
+      "int8_size_mb": 4.220989227294922,
+      "int8_cpu_median_ms": 8.73742499970831,
+      "int8_mean_cos_vs_fp32": 0.3818854633718729
+    },
+    "selected_int8": false,
+    "vision_config": {
+      "short_name": "mobilenetv3",
+      "model_name": "mobilenetv3_large_100",
+      "emb_dim": 1280,
+      "quantized_int8": false,
+      "size_mb": 16.02182388305664,
+      "cpu_latency_ms": 2.574709986220114,
+      "img_size": 224,
+      "crop_pct": 0.875,
+      "interpolation": "bicubic",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    }
+  },
+  "cpu_smoke_test": {
+    "torch_imported": false,
+    "cold_load_ms": 786.22,
+    "rss_mb": 537.04,
+    "analyze_listing_median_ms": 98.57,
+    "find_twin_median_ms": 29.85,
+    "edge_missing_photo_ok": true,
+    "edge_ood_flagged": true,
+    "ood_test_max_sim": 0.3356,
+    "ood_threshold": 0.3488,
+    "edge_adversarial_flagged": true,
+    "sample_results": [
+      {
+        "PetID": "3422e4906",
+        "actual_type": "Dog",
+        "pred_species": "Dog",
+        "p_stay_gt_30": 0.645009416195857,
+        "expected_days": 45.7,
+        "care_budget_myr": 326.74,
+        "pawpularity": 48.53,
+        "is_ood": false
+      },
+      {
+        "PetID": "5842f1ff5",
+        "actual_type": "Dog",
+        "pred_species": "Dog",
+        "p_stay_gt_30": 0.6450094161958568,
+        "expected_days": 60.6,
+        "care_budget_myr": 582.89,
+        "pawpularity": 36.15,
+        "is_ood": false
+      },
+      {
+        "PetID": "86e1089a3",
+        "actual_type": "Cat",
+        "pred_species": "Cat",
+        "p_stay_gt_30": 0.3763874873864783,
+        "expected_days": 46.6,
+        "care_budget_myr": 317.99,
+        "pawpularity": 31.91,
+        "is_ood": false
+      },
+      {
+        "PetID": "6296e909a",
+        "actual_type": "Cat",
+        "pred_species": "Cat",
+        "p_stay_gt_30": 0.17968749999999994,
+        "expected_days": 22.4,
+        "care_budget_myr": 196.94,
+        "pawpularity": 39.81,
+        "is_ood": false
+      }
+    ]
+  },
+  "artifact_sizes_mb": {
+    "adoption_bundle.joblib": 6.035,
+    "pawpularity_bundle.joblib": 1.812,
+    "rescue_twin_catalog.parquet": 3.471,
+    "rescue_twin_embeddings.npy": 35.772,
+    "trust_safety_bundle.joblib": 9.304,
+    "vision_config.json": 0.0,
+    "vision_encoder.onnx": 16.022
+  }
+}
