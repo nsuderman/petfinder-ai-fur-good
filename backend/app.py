@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
+import random
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -21,12 +23,14 @@ from backend.db import (
     DEFAULT_DB_PATH,
     MYR_PER_USD,
     get_campaign_image_b64,
+    get_community_hub,
     get_ledger_summary,
     get_pet_raised_map,
     init_db,
     list_published_campaigns,
     list_shelter_roster,
     record_donation,
+    record_duel_vote,
     save_campaign,
     seed_shelter_roster,
     update_shelter_animal,
@@ -34,6 +38,7 @@ from backend.db import (
 from backend.engine import UntilHomeEngine
 from backend.schemas import (
     DonationRequest,
+    DuelVoteRequest,
     HealthResponse,
     PublishCampaignRequest,
     UpdateRosterAnimalRequest,
@@ -377,9 +382,11 @@ def api_spotlight(request: Request) -> dict[str, Any]:
     raised_map = get_pet_raised_map(DEFAULT_DB_PATH)
     df = eng.gallery_cat
     pool = df[
-        (df["p_stay_gt_30"] >= 0.65)
-        & (df["pawpularity_score"] >= 42.0)
+        (df["p_stay_gt_30"] >= 0.60)
+        & (df["pawpularity_score"] >= 44.0)
         & (df["PhotoAmt"] >= 2)
+        & (df["Name"].str.len() >= 3)
+        & (~df["Name"].str.contains("No |Unnamed|Friend #|30 Cats|Stray", case=False, na=False))
         & (df["Description"].str.len() >= 60)
     ].sort_values(by="impact_score", ascending=False)
 
@@ -656,10 +663,137 @@ def api_create_donation(payload: DonationRequest) -> dict[str, Any]:
         amount_myr=payload.amount_myr,
         donor_name=payload.donor_name,
         payment_method=payload.payment_method,
+        squad=payload.squad,
         db_path=DEFAULT_DB_PATH,
     )
     summary = get_ledger_summary(DEFAULT_DB_PATH)
     return {"receipt": receipt, "ledger": summary}
+
+
+def _serialize_duel_pet(row: pd.Series, raised_map: dict[str, float]) -> dict[str, Any]:
+    pid = str(row["PetID"])
+    budget = float(row["care_budget_myr"])
+    raised = raised_map.get(pid, 0.0)
+    return {
+        "PetID": pid,
+        "Name": str(row["Name"]),
+        "Type": str(row["Type"]),
+        "BreedName": str(row["BreedName"]),
+        "Age": int(row["Age"]),
+        "StateName": str(row["StateName"]),
+        "Description": str(row["Description"]),
+        "care_budget_myr": round(budget, 2),
+        "care_budget_usd": round(budget / MYR_PER_USD, 2),
+        "raised_myr": round(raised, 2),
+        "raised_usd": round(raised / MYR_PER_USD, 2),
+        "p_stay_gt_30": round(float(row["p_stay_gt_30"]), 4),
+        "pawpularity_score": round(float(row["pawpularity_score"]), 1),
+    }
+
+
+def _pick_duel_pair(eng: UntilHomeEngine, raised_map: dict[str, float]) -> dict[str, Any]:
+    df = eng.gallery_cat
+    clean = df[
+        (df["PhotoAmt"] >= 2)
+        & (df["pawpularity_score"] >= 32.0)
+        & (df["Name"].str.len() >= 3)
+        & (~df["Name"].str.contains("No |Unnamed|Friend #|30 Cats|Stray", case=False, na=False))
+        & (df["Description"].str.len() >= 40)
+    ]
+    species = random.choice(["Dog", "Cat"])
+    sp_pool = clean[clean["Type"] == species]
+    if len(sp_pool) < 10:
+        sp_pool = df[df["Type"] == species]
+
+    high_pool = sp_pool[sp_pool["pawpularity_score"] >= 50.0]
+    low_pool = sp_pool[sp_pool["pawpularity_score"] <= 43.0]
+    if len(high_pool) > 0 and len(low_pool) > 0:
+        a = high_pool.sample(n=1).iloc[0]
+        b = low_pool[low_pool["PetID"] != a["PetID"]].sample(n=1).iloc[0]
+    else:
+        pair_df = sp_pool.sample(n=2)
+        a, b = pair_df.iloc[0], pair_df.iloc[1]
+
+    if random.random() < 0.5:
+        left_row, right_row = a, b
+    else:
+        left_row, right_row = b, a
+
+    return {
+        "left": _serialize_duel_pet(left_row, raised_map),
+        "right": _serialize_duel_pet(right_row, raised_map),
+        "issued_at_ms": int(time.time() * 1000),
+    }
+
+
+@app.get("/api/community/hub")
+def api_community_hub(request: Request) -> dict[str, Any]:
+    eng = _get_engine(request)
+    return get_community_hub(eng.gallery_cat, DEFAULT_DB_PATH)
+
+
+@app.get("/api/community/duel")
+def api_community_duel(request: Request) -> dict[str, Any]:
+    eng = _get_engine(request)
+    raised_map = get_pet_raised_map(DEFAULT_DB_PATH)
+    return _pick_duel_pair(eng, raised_map)
+
+
+@app.post("/api/community/duel-vote")
+def api_community_duel_vote(request: Request, payload: DuelVoteRequest) -> dict[str, Any]:
+    # Layer 1: Anti-bot honeypot trap
+    if payload.honeypot.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Automated submission rejected by anti-bot honeypot.",
+        )
+
+    # Layer 2: Human perception timing guard
+    elapsed_ms = int(time.time() * 1000) - payload.issued_at_ms
+    if elapsed_ms < 250 or elapsed_ms > 3_600_000:
+        raise HTTPException(
+            status_code=429,
+            detail="Vote timing failed anti-bot verification. Please inspect both photos before voting.",
+        )
+
+    # Layer 3: IP velocity rate limit
+    _check_rate_limit(request, limit_per_min=20)
+
+    eng = _get_engine(request)
+    if payload.winner_pet_id == payload.loser_pet_id:
+        raise HTTPException(status_code=400, detail="Winner and loser pets must be different.")
+    if payload.winner_pet_id not in eng.pet_id_to_row or payload.loser_pet_id not in eng.pet_id_to_row:
+        raise HTTPException(status_code=400, detail="Unknown PetID in duel vote.")
+
+    w_row = eng.gallery_cat.iloc[eng.pet_id_to_row[payload.winner_pet_id]]
+    l_row = eng.gallery_cat.iloc[eng.pet_id_to_row[payload.loser_pet_id]]
+    w_paw = round(float(w_row["pawpularity_score"]), 1)
+    l_paw = round(float(l_row["pawpularity_score"]), 1)
+    agreed_with_ai = w_paw >= l_paw
+
+    client_ip = request.client.host if request.client else "unknown"
+    ip_hash = hashlib.sha256(client_ip.encode("utf-8")).hexdigest()[:16]
+
+    vote_res = record_duel_vote(
+        winner_pet_id=payload.winner_pet_id,
+        winner_pet_name=str(w_row["Name"]),
+        loser_pet_id=payload.loser_pet_id,
+        session_id=payload.session_id,
+        ip_hash=ip_hash,
+        agreed_with_ai=agreed_with_ai,
+        db_path=DEFAULT_DB_PATH,
+    )
+    raised_map = get_pet_raised_map(DEFAULT_DB_PATH)
+    return {
+        **vote_res,
+        "winner_pet_id": payload.winner_pet_id,
+        "winner_name": str(w_row["Name"]),
+        "winner_pawpularity": w_paw,
+        "loser_pawpularity": l_paw,
+        "agreed_with_ai": agreed_with_ai,
+        "anti_bot_status": "verified_human",
+        "next_pair": _pick_duel_pair(eng, raised_map),
+    }
 
 
 @app.get("/api/ledger")

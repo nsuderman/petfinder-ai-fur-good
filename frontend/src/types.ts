@@ -196,6 +196,11 @@ export interface AnalyzeListingResponse {
   latency_ms: number;
 }
 
+export interface DonorBadge {
+  title: string;
+  tier: 'legend' | 'guardian' | 'champion' | 'starter' | string;
+}
+
 export interface DonationReceipt {
   receipt_id: string;
   pet_id: string;
@@ -205,6 +210,12 @@ export interface DonationReceipt {
   amount_myr: number;
   amount_usd: number;
   donor_name: string;
+  squad?: string;
+  donor_total_myr?: number;
+  donor_rank?: number;
+  badge?: DonorBadge;
+  sponsor_match_myr?: number;
+  total_impact_myr?: number;
   payment_method: string;
   created_at: string;
   pet_raised_myr: number;
@@ -226,10 +237,130 @@ export interface LedgerSummary {
     amount_myr: number;
     amount_usd: number;
     donor_name: string;
+    squad?: string;
     payment_method: string;
     created_at: string;
   }[];
   simulated_sandbox: boolean;
+}
+
+export interface LeaderboardDonor {
+  rank: number;
+  donor_name: string;
+  squad: string;
+  total_myr: number;
+  total_usd: number;
+  gifts_count: number;
+  pets_helped: number;
+  badge: DonorBadge;
+}
+
+export interface SquadStanding {
+  rank: number;
+  squad: string;
+  region: string;
+  total_myr: number;
+  total_usd: number;
+  donor_count: number;
+  gifts_count: number;
+}
+
+export interface ActivityEvent {
+  id: string;
+  kind: 'donation' | 'duel_match';
+  actor: string;
+  squad: string;
+  pet_id: string;
+  pet_name: string;
+  detail: string;
+  amount_myr: number;
+  created_at: string;
+}
+
+export interface AlmostFundedPet {
+  PetID: string;
+  Name: string;
+  Type: 'Dog' | 'Cat';
+  BreedName: string;
+  Age: number;
+  StateName: string;
+  Description: string;
+  care_budget_myr: number;
+  care_budget_usd: number;
+  raised_myr: number;
+  raised_usd: number;
+  remaining_myr: number;
+  pct_funded: number;
+  p_stay_gt_30: number;
+  pawpularity_score: number;
+  days_low: number;
+  days_high: number;
+  unmet_needs: string[];
+}
+
+export interface CommunityMilestone {
+  id: string;
+  label: string;
+  target_myr: number;
+  reached: boolean;
+}
+
+export interface CommunityHubResponse {
+  direct_raised_myr: number;
+  direct_raised_usd: number;
+  duel_total_votes: number;
+  duel_match_myr: number;
+  sponsor_match_unlocked_myr: number;
+  sponsor_match_cap_myr: number;
+  weekly_goal_myr: number;
+  combined_impact_myr: number;
+  combined_impact_usd: number;
+  meals_funded: number;
+  top_donors: LeaderboardDonor[];
+  squad_standings: SquadStanding[];
+  recent_activity: ActivityEvent[];
+  almost_funded: AlmostFundedPet[];
+  milestones: CommunityMilestone[];
+  squads: { name: string; region: string }[];
+}
+
+export interface DuelPet {
+  PetID: string;
+  Name: string;
+  Type: 'Dog' | 'Cat';
+  BreedName: string;
+  Age: number;
+  StateName: string;
+  Description: string;
+  care_budget_myr: number;
+  care_budget_usd: number;
+  raised_myr: number;
+  raised_usd: number;
+  p_stay_gt_30: number;
+  pawpularity_score: number;
+}
+
+export interface DuelPairResponse {
+  left: DuelPet;
+  right: DuelPet;
+  issued_at_ms: number;
+}
+
+export interface DuelVoteResponse {
+  vote_id: string;
+  sponsor_match_myr: number;
+  session_votes_used: number;
+  session_votes_cap: number;
+  duel_total_votes: number;
+  duel_total_match_myr: number;
+  pet_raised_myr: number;
+  winner_pet_id: string;
+  winner_name: string;
+  winner_pawpularity: number;
+  loser_pawpularity: number;
+  agreed_with_ai: boolean;
+  anti_bot_status: string;
+  next_pair: DuelPairResponse;
 }
 
 export interface OptionsResponse {

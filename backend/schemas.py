@@ -14,7 +14,16 @@ class DonationRequest(BaseModel):
     items: list[str] = Field(default_factory=list)
     amount_myr: float = Field(..., gt=0, le=10000)
     donor_name: str = Field(default="Kind Pet Lover", max_length=80)
+    squad: str = Field(default="KL Cat Crew", max_length=64)
     payment_method: str = Field(default="duitnow_sandbox", pattern="^(duitnow_sandbox|stripe_sandbox)$")
+
+
+class DuelVoteRequest(BaseModel):
+    winner_pet_id: str = Field(..., min_length=1, max_length=64)
+    loser_pet_id: str = Field(..., min_length=1, max_length=64)
+    session_id: str = Field(..., min_length=4, max_length=80)
+    issued_at_ms: int = Field(..., ge=0)
+    honeypot: str = Field(default="", max_length=200)
 
 
 class PublishCampaignRequest(BaseModel):

@@ -5,12 +5,17 @@ import {
   Camera,
   CheckCircle2,
   Cpu,
+  Flame,
+  Heart,
   HeartHandshake,
+  MapPin,
   Moon,
   PawPrint,
   ShieldCheck,
   Sparkles,
   Sun,
+  Utensils,
+  Zap,
 } from 'lucide-react';
 import {
   CartesianGrid,
@@ -22,14 +27,16 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  fetchCommunityHub,
   fetchShelterAnalytics,
   fetchSpotlight,
   formatAge,
   formatMoney,
-  formatStayPct,
 } from '../api';
 import type {
+  AlmostFundedPet,
   AppTab,
+  CommunityHubResponse,
   Currency,
   DonationReceipt,
   LedgerSummary,
@@ -38,6 +45,7 @@ import type {
   PortfolioAnalytics,
   ThemeMode,
 } from '../types';
+import { CommunityArena } from './CommunityArena';
 import { EvilGlowingSurvivalChart, EvilSegmentedRing } from './EvilCharts';
 import { AnimatedNumber, SpotlightCard } from './MotionPrimitives';
 import { RescueTwinStudio } from './RescueTwinStudio';
@@ -51,8 +59,9 @@ interface PublicLandingProps {
   refreshKey: number;
   onChangeCurrency: (c: Currency) => void;
   onToggleTheme: () => void;
-  onSelectPet: (petId: string) => void;
+  onSelectPet: (petId: string, presetAmountMyr?: number | null) => void;
   onDonated: (receipt: DonationReceipt, ledger: LedgerSummary) => void;
+  onVoteRecorded: () => void;
   onEnterPortal: (tab?: AppTab) => void;
 }
 
@@ -66,19 +75,66 @@ export function PublicLanding({
   onToggleTheme,
   onSelectPet,
   onDonated,
+  onVoteRecorded,
   onEnterPortal,
 }: PublicLandingProps) {
   const [spotlight, setSpotlight] = useState<PetSummary[]>([]);
   const [analytics, setAnalytics] = useState<PortfolioAnalytics | null>(null);
+  const [hub, setHub] = useState<CommunityHubResponse | null>(null);
+  const [quickAmount, setQuickAmount] = useState<number>(25);
 
   useEffect(() => {
+    fetchCommunityHub().then(setHub).catch(() => {});
     fetchSpotlight().then((r) => setSpotlight(r.items)).catch(() => {});
     fetchShelterAnalytics().then(setAnalytics).catch(() => {});
   }, [refreshKey]);
 
-  const totalRaisedMyr = analytics?.ledger?.total_myr ?? ledger?.total_myr ?? 420;
-  const raisedDisplay = currency === 'USD' ? totalRaisedMyr / 4.3 : totalRaisedMyr;
+  const directRaisedMyr = hub?.direct_raised_myr ?? analytics?.ledger?.total_myr ?? ledger?.total_myr ?? 1840;
+  const combinedImpactMyr = hub?.combined_impact_myr ?? directRaisedMyr * 2;
+  const weeklyGoalMyr = hub?.weekly_goal_myr ?? 3500;
+  const goalPct = Math.min(100, Math.round((combinedImpactMyr / Math.max(weeklyGoalMyr, 1)) * 100));
+  const impactDisplay = currency === 'USD' ? combinedImpactMyr / 4.3 : combinedImpactMyr;
   const recentDonations = analytics?.ledger?.recent_donations ?? ledger?.recent_donations ?? [];
+
+  const sprints = hub?.almost_funded ?? [];
+  const heroPet: AlmostFundedPet | null =
+    sprints[0] ??
+    (spotlight[0]
+      ? {
+          PetID: spotlight[0].PetID,
+          Name: spotlight[0].Name,
+          Type: spotlight[0].Type,
+          BreedName: spotlight[0].BreedName,
+          Age: spotlight[0].Age,
+          StateName: spotlight[0].StateName,
+          Description: spotlight[0].Description,
+          care_budget_myr: spotlight[0].care_budget_myr,
+          care_budget_usd: spotlight[0].care_budget_usd,
+          raised_myr: spotlight[0].raised_myr,
+          raised_usd: spotlight[0].raised_usd,
+          remaining_myr: Math.max(10, spotlight[0].care_budget_myr - spotlight[0].raised_myr),
+          pct_funded: Math.min(
+            99,
+            Math.round((spotlight[0].raised_myr / Math.max(spotlight[0].care_budget_myr, 1)) * 100),
+          ),
+          p_stay_gt_30: spotlight[0].p_stay_gt_30,
+          pawpularity_score: spotlight[0].pawpularity_score,
+          days_low: spotlight[0].days_low,
+          days_high: spotlight[0].days_high,
+          unmet_needs: [],
+        }
+      : null);
+
+  const finishGapAmount = heroPet
+    ? Math.min(250, Math.max(10, Math.ceil(heroPet.remaining_myr)))
+    : 50;
+
+  const quickOptions = [
+    { label: `${formatMoney(10, currency)} · 2 Bowls`, amount: 10 },
+    { label: `${formatMoney(25, currency)} · Deworm`, amount: 25 },
+    { label: `${formatMoney(50, currency)} · Full Week`, amount: 50 },
+    { label: `Finish Goal (${formatMoney(finishGapAmount, currency)})`, amount: finishGapAmount },
+  ];
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -86,6 +142,30 @@ export function PublicLanding({
 
   return (
     <div className="bg-dot-grid min-h-screen">
+      {/* Slim Live 2x Sponsor Match Announcement Strip */}
+      <div className="bg-[#09090B] px-4 py-2 text-[11px] text-white dark:bg-[#18181B]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-5 gap-y-1">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#34D399]">
+            <Zap className="h-3.5 w-3.5" /> 2× Corporate Sponsor Match Active (Sandbox)
+          </span>
+          <span className="text-white/75">
+            Weekly Goal:{' '}
+            <strong className="font-mono-num text-white">
+              {formatMoney(combinedImpactMyr, currency)}
+            </strong>{' '}
+            / {formatMoney(weeklyGoalMyr, currency)}
+          </span>
+          <span className="inline-flex items-center gap-1 text-white/85">
+            <Utensils className="h-3 w-3 text-[#F95738]" />
+            <strong className="font-mono-num">{hub?.meals_funded ?? 760}</strong> Meals Unlocked
+          </span>
+          <span className="hidden items-center gap-1 text-white/85 sm:inline-flex">
+            <Flame className="h-3 w-3 text-[#F59E0B]" />
+            <strong className="font-mono-num">{hub?.duel_total_votes ?? 14}</strong> Verified Votes
+          </span>
+        </div>
+      </div>
+
       {/* Single-Row Sticky Public Navbar */}
       <header
         className="sticky top-0 z-40 border-b backdrop-blur-md"
@@ -104,7 +184,31 @@ export function PublicLanding({
             </div>
           </div>
 
-          <nav className="hidden items-center gap-6 text-xs font-semibold md:flex" style={{ color: 'var(--text-muted)' }}>
+          <nav
+            className="hidden items-center gap-5 text-xs font-semibold lg:flex"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <button
+              type="button"
+              onClick={() => scrollToSection('community-arena')}
+              className="transition hover:text-[var(--text-primary)]"
+            >
+              Play &amp; Unlock RM 1
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('leaderboard')}
+              className="transition hover:text-[var(--text-primary)]"
+            >
+              Leaderboard
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('sprints')}
+              className="transition hover:text-[var(--text-primary)]"
+            >
+              Almost Funded
+            </button>
             <button
               type="button"
               onClick={() => scrollToSection('sponsor')}
@@ -119,30 +223,16 @@ export function PublicLanding({
             >
               Rescue Twin
             </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('how-it-works')}
-              className="transition hover:text-[var(--text-primary)]"
-            >
-              How It Works
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('impact')}
-              className="transition hover:text-[var(--text-primary)]"
-            >
-              Live Impact
-            </button>
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="studio-subtle hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs lg:inline-flex">
+            <div className="studio-subtle hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs md:inline-flex">
               <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-              <span style={{ color: 'var(--text-muted)' }}>Raised:</span>
+              <span style={{ color: 'var(--text-muted)' }}>Impact:</span>
               <strong className="text-[#10B981]">
                 <AnimatedNumber
-                  value={raisedDisplay}
-                  decimals={2}
+                  value={impactDisplay}
+                  decimals={0}
                   prefix={currency === 'USD' ? '$' : 'RM '}
                 />
               </strong>
@@ -186,189 +276,339 @@ export function PublicLanding({
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6 sm:py-14">
-        {/* Hero Section */}
-        <section className="space-y-10">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="studio-subtle inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-medium">
-              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-              <span>14,652 Calibrated Shelter Pets · 2.6 ms CPU ONNX · $0 Paid APIs</span>
-            </div>
+      <main className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 sm:py-10">
+        {/* Section 1: Emotional Action-First Hero + Featured Almost-Funded Pet */}
+        <section className="grid items-stretch gap-6 lg:grid-cols-12">
+          {/* Left 7 Cols */}
+          <div className="flex flex-col justify-between space-y-6 lg:col-span-7">
+            <div>
+              <div className="studio-subtle inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold">
+                <span className="h-2 w-2 rounded-full bg-[#F95738]" />
+                <span>Every RM 1 you give is doubled into kibble &amp; vet care</span>
+              </div>
 
-            <h1 className="mt-5 font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]">
-              Turn everyday pet love into{' '}
-              <span className="text-[#F95738]">steady shelter funding.</span>
-            </h1>
+              <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+                Fill a shelter bowl tonight—and watch your impact{' '}
+                <span className="text-[#F95738]">double.</span>
+              </h1>
 
-            <p
-              className="mx-auto mt-4 max-w-2xl text-base leading-relaxed sm:text-lg"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Generic donate buttons convert poorly and fund pets adopted in 48 hours. UntilHome
-              predicts which shelter animals face long stays and converts them into tangible
-              kibble weeks, vet micro-grants, and Rescue Twin keepsakes.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => scrollToSection('sponsor')}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F95738] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
-              >
-                <HeartHandshake className="h-4 w-4" /> Sponsor a Long-Stay Pet
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('rescue-twin')}
-                className="studio-card inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold transition hover:border-[var(--border-strong)]"
-              >
-                <Camera className="h-4 w-4 text-[#10B981]" /> Find Your Rescue Twin
-              </button>
-              <button
-                type="button"
-                onClick={() => onEnterPortal('command')}
-                className="inline-flex items-center gap-1.5 px-3 py-3 text-xs font-semibold transition hover:opacity-80"
+              <p
+                className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg"
                 style={{ color: 'var(--text-muted)' }}
               >
-                Open Shelter Ops ERP <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
+                Long-stay dogs and cats wait months while shelters stretch every ringgit. Back an
+                almost-funded pet to close their care gap, unlock free sponsor match money by voting
+                on pet photos, and climb the Rescue Squad leaderboard.
+              </p>
 
-          {/* Hero Proof Bento Row (3 Studio Cards) */}
-          <div className="grid gap-5 lg:grid-cols-12">
-            {/* Card 1: Urgent Pets Preview */}
-            <SpotlightCard className="p-5 lg:col-span-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#F95738]">
-                    Needs Support Today
-                  </div>
-                  <h2 className="mt-0.5 font-display text-lg font-semibold">
-                    High-Need Urgent Pets
-                  </h2>
-                </div>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => scrollToSection('sponsor')}
-                  className="text-xs font-semibold text-[#F95738] hover:underline"
+                  onClick={() =>
+                    heroPet
+                      ? onSelectPet(heroPet.PetID, quickAmount)
+                      : scrollToSection('sprints')
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#F95738] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
                 >
-                  Browse all
+                  <HeartHandshake className="h-4 w-4" /> Sponsor an Urgent Pet
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('community-arena')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                >
+                  <Zap className="h-4 w-4" /> Vote to Feed (Free RM 1)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('rescue-twin')}
+                  className="studio-card inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold transition hover:border-[var(--border-strong)]"
+                >
+                  <Camera className="h-4 w-4 text-[#0EA5E9]" /> Find Rescue Twin
                 </button>
               </div>
-              <div className="mt-4 space-y-2.5">
-                {spotlight.slice(0, 3).map((pet) => (
+            </div>
+
+            {/* Weekly Community Rescue Goal & Milestone Card */}
+            <SpotlightCard className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#10B981]">
+                    Weekly Community Challenge
+                  </div>
+                  <div className="mt-0.5 font-display text-lg font-bold">
+                    {formatMoney(combinedImpactMyr, currency)}{' '}
+                    <span className="text-sm font-normal" style={{ color: 'var(--text-muted)' }}>
+                      of {formatMoney(weeklyGoalMyr, currency)} weekly shelter goal ({goalPct}%)
+                    </span>
+                  </div>
+                </div>
+                <div className="studio-subtle flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs">
+                  <Utensils className="h-3.5 w-3.5 text-[#F95738]" />
+                  <strong className="font-mono-num">{hub?.meals_funded ?? 760}</strong>
+                  <span style={{ color: 'var(--text-muted)' }}>meals funded</span>
+                </div>
+              </div>
+
+              <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#10B981] via-[#F59E0B] to-[#F95738] transition-all duration-500"
+                  style={{ width: `${Math.max(8, goalPct)}%` }}
+                />
+              </div>
+
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {(hub?.milestones ?? [
+                  { id: '1', label: '250 Bowls & Kibble Weeks', target_myr: 1000, reached: true },
+                  { id: '2', label: '15 Vet Readiness Grants', target_myr: 2500, reached: true },
+                  { id: '3', label: 'Full Weekly Shelter Goal', target_myr: 3500, reached: false },
+                ]).map((m) => (
                   <div
-                    key={pet.PetID}
-                    className="studio-subtle flex items-center justify-between gap-3 rounded-xl p-2.5"
+                    key={m.id}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] ${
+                      m.reached
+                        ? 'border-[#10B981]/35 bg-[#10B981]/10 font-semibold text-[#10B981]'
+                        : 'border-[var(--border)] bg-[var(--bg-subtle)]'
+                    }`}
                   >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <img
-                        src={`/api/pet-image/${pet.PetID}`}
-                        alt={pet.Name}
-                        className="h-12 w-12 shrink-0 rounded-xl object-cover"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate text-xs font-semibold">{pet.Name}</span>
-                          <span className="font-mono-num shrink-0 rounded bg-[#F95738]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#F95738]">
-                            {formatStayPct(pet.p_stay_gt_30)} &gt;30d
-                          </span>
-                        </div>
-                        <div className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                          {pet.Type} · {formatAge(pet.Age)} · {formatMoney(pet.care_budget_myr, currency)}
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onSelectPet(pet.PetID)}
-                      className="shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition hover:opacity-85"
-                      style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-card)' }}
-                    >
-                      Sponsor
-                    </button>
+                    <CheckCircle2
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        m.reached ? 'text-[#10B981]' : 'opacity-40'
+                      }`}
+                    />
+                    <span className="truncate">{m.label}</span>
                   </div>
                 ))}
               </div>
             </SpotlightCard>
+          </div>
 
-            {/* Card 2: EvilCharts Survival Curve Proof */}
-            <SpotlightCard className="p-5 lg:col-span-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#10B981]">
-                    Why Runway Pricing Works
+          {/* Right 5 Cols: Featured "Almost Funded!" Urgent Pet Card with 1-Click Quick Give */}
+          <SpotlightCard className="flex flex-col overflow-hidden lg:col-span-5">
+            {heroPet ? (
+              <div className="flex h-full flex-col">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-subtle)]">
+                  <img
+                    src={`/api/pet-image/${heroPet.PetID}`}
+                    alt={heroPet.Name}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+                  <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-[#10B981] px-3 py-1 text-[11px] font-bold text-white shadow-sm">
+                      {heroPet.pct_funded}% FUNDED
+                    </span>
+                    <span className="rounded-full bg-[#F95738] px-3 py-1 text-[11px] font-bold text-white shadow-sm">
+                      ONLY {formatMoney(heroPet.remaining_myr, currency)} LEFT
+                    </span>
                   </div>
-                  <h2 className="mt-0.5 font-display text-lg font-semibold">
-                    120-Day Wait Divergence
-                  </h2>
+                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-[#34D399]">
+                        Featured Sprint Pet
+                      </div>
+                      <h2 className="font-display text-2xl font-bold leading-tight">
+                        {heroPet.Name}
+                      </h2>
+                      <div className="text-xs text-white/85">
+                        {heroPet.Type} · {heroPet.BreedName} · {formatAge(heroPet.Age)} ·{' '}
+                        {heroPet.StateName}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <span className="font-mono-num text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  ECE 0.0054
-                </span>
-              </div>
-              <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                Urgent pets wait 3× longer than fast movers—our model directs donor RM where care
-                budgets actually burn.
-              </p>
-              <div className="mt-2">
-                {analytics ? (
-                  <EvilGlowingSurvivalChart data={analytics.survival_curves} height={175} />
-                ) : (
-                  <div className="h-[175px] animate-pulse rounded-xl bg-[var(--bg-subtle)]" />
-                )}
-              </div>
-            </SpotlightCard>
 
-            {/* Card 3: Transparent Margin & Unit Economics */}
-            <SpotlightCard className="flex flex-col justify-between p-5 lg:col-span-3">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#0EA5E9]">
-                  Zero-Bloat Infrastructure
+                <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
+                  <div>
+                    <p
+                      className="line-clamp-2 text-xs leading-relaxed"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {heroPet.Description}
+                    </p>
+
+                    <div className="mt-3">
+                      <div className="flex items-baseline justify-between text-xs">
+                        <span style={{ color: 'var(--text-muted)' }}>
+                          Care Runway Progress ({heroPet.pct_funded}%)
+                        </span>
+                        <span className="font-mono-num font-bold text-[#10B981]">
+                          {formatMoney(heroPet.raised_myr, currency)} /{' '}
+                          {formatMoney(heroPet.care_budget_myr, currency)}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#F95738]"
+                          style={{ width: `${Math.max(8, heroPet.pct_funded)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick-Give Amount Pills */}
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-2 gap-2">
+                      {quickOptions.map((opt) => {
+                        const active = quickAmount === opt.amount;
+                        return (
+                          <button
+                            key={opt.label}
+                            type="button"
+                            onClick={() => setQuickAmount(opt.amount)}
+                            className="rounded-xl border px-2.5 py-2 text-[11px] font-semibold transition"
+                            style={
+                              active
+                                ? {
+                                    borderColor: '#F95738',
+                                    backgroundColor: 'rgba(249, 87, 56, 0.10)',
+                                    color: '#F95738',
+                                  }
+                                : {
+                                    borderColor: 'var(--border)',
+                                    backgroundColor: 'var(--bg-subtle)',
+                                    color: 'var(--text-primary)',
+                                  }
+                            }
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectPet(heroPet.PetID, quickAmount)}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F95738] py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
+                    >
+                      <Heart className="h-4 w-4" />
+                      Give {formatMoney(quickAmount, currency)} →{' '}
+                      {formatMoney(quickAmount * 2, currency)} Impact (2× Matched)
+                    </button>
+                  </div>
                 </div>
-                <h2 className="mt-0.5 font-display text-lg font-semibold">Shelter Margin</h2>
               </div>
-              <div className="my-3 flex justify-center">
-                <EvilSegmentedRing
-                  value={99}
-                  max={100}
-                  label="Net to Shelters"
-                  sublabel="$6/mo CPU VPS · $0 API"
-                  color="#10B981"
-                  size={112}
-                />
+            ) : (
+              <div className="h-[460px] animate-pulse bg-[var(--bg-subtle)]" />
+            )}
+          </SpotlightCard>
+        </section>
+
+        {/* Section 2: Interactive Vote-to-Feed Photo Face-Off + Live Leaderboard */}
+        <CommunityArena
+          currency={currency}
+          hub={hub}
+          onSelectPet={onSelectPet}
+          onVoteRecorded={onVoteRecorded}
+        />
+
+        {/* Section 3: Almost-Funded Sprints (Urgent Completion Grid) */}
+        <section id="sprints" className="scroll-mt-20 space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F95738]">
+                <Flame className="h-3.5 w-3.5" /> Almost Funded · Finish Line Sprints
               </div>
-              <div className="studio-subtle space-y-1.5 rounded-xl p-3 text-[11px]">
-                <div className="flex justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>Inference Cost / 1k Users</span>
-                  <strong className="font-mono-num text-[#10B981]">$0.00</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>Live Sandbox Raised</span>
-                  <strong className="font-mono-num">
-                    {formatMoney(totalRaisedMyr, currency)}
-                  </strong>
-                </div>
-              </div>
-            </SpotlightCard>
+              <h2 className="mt-1 font-display text-3xl font-bold">
+                Help These Pets Cross 100% Today
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm" style={{ color: 'var(--text-muted)' }}>
+                Small closing gifts finish a full food &amp; medical runway—once a pet hits 100%,
+                our Shelter Ops ERP automatically marks them funded.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => scrollToSection('sponsor')}
+              className="text-xs font-semibold text-[#F95738] hover:underline"
+            >
+              Browse all 14,652 pets →
+            </button>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {sprints.map((pet) => {
+              const gapSuggest = Math.min(250, Math.max(10, Math.ceil(pet.remaining_myr)));
+              return (
+                <SpotlightCard key={pet.PetID} className="group flex flex-col overflow-hidden">
+                  <div className="flex h-full flex-col">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-subtle)]">
+                      <img
+                        src={`/api/pet-image/${pet.PetID}`}
+                        alt={pet.Name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full bg-[#F95738] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                        Only {formatMoney(pet.remaining_myr, currency)} left!
+                      </span>
+                      <span className="font-mono-num absolute bottom-2.5 right-2.5 rounded-lg bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white">
+                        {pet.pct_funded}% funded
+                      </span>
+                    </div>
+
+                    <div className="flex flex-1 flex-col p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="truncate font-display text-base font-bold">{pet.Name}</h3>
+                          <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                            {pet.Type} · {formatAge(pet.Age)} · {pet.BreedName}
+                          </p>
+                        </div>
+                        <span
+                          className="inline-flex shrink-0 items-center gap-0.5 text-[10px]"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          <MapPin className="h-3 w-3" /> {pet.StateName}
+                        </span>
+                      </div>
+
+                      <div className="mt-3">
+                        <div className="flex justify-between text-[11px]">
+                          <span style={{ color: 'var(--text-muted)' }}>Raised</span>
+                          <strong className="font-mono-num text-[#10B981]">
+                            {formatMoney(pet.raised_myr, currency)} /{' '}
+                            {formatMoney(pet.care_budget_myr, currency)}
+                          </strong>
+                        </div>
+                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#F95738]"
+                            style={{ width: `${Math.max(8, pet.pct_funded)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectPet(pet.PetID, gapSuggest)}
+                        className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#09090B] py-2.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-[#09090B]"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-[#F95738]" /> Close the Gap
+                      </button>
+                    </div>
+                  </div>
+                </SpotlightCard>
+              );
+            })}
           </div>
         </section>
 
-        {/* Section 2: Sponsor & Micro-Grant Marketplace */}
+        {/* Section 4: Full Sponsor & Micro-Grant Marketplace */}
         <section id="sponsor" className="scroll-mt-20 space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F95738]">
-                <HeartHandshake className="h-3.5 w-3.5" /> Direct Shelter Sponsorships
+                <HeartHandshake className="h-3.5 w-3.5" /> Direct Shelter Sponsorships · 2× Matched
               </div>
               <h2 className="mt-1 font-display text-3xl font-bold">
-                Sponsor a Pet&apos;s Care Runway
+                Sponsor Any Pet&apos;s Care Runway
               </h2>
               <p className="mt-1 max-w-2xl text-sm" style={{ color: 'var(--text-muted)' }}>
-                Pick any dog or cat below to fund exact food weeks or unmet medical readiness
-                grants (deworming, core vaccines, spay/neuter) via simulated DuitNow or Card
-                checkout.
+                Pick any dog or cat across 14,652 calibrated listings to fund exact food weeks or
+                unmet vet readiness grants via simulated DuitNow or Card checkout.
               </p>
             </div>
           </div>
@@ -376,11 +616,11 @@ export function PublicLanding({
             currency={currency}
             states={options?.states ?? []}
             refreshKey={refreshKey}
-            onSelectPet={onSelectPet}
+            onSelectPet={(id) => onSelectPet(id, null)}
           />
         </section>
 
-        {/* Section 3: Rescue Twin Studio */}
+        {/* Section 5: Rescue Twin Studio */}
         <section id="rescue-twin" className="scroll-mt-20 space-y-5">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#10B981]">
@@ -397,41 +637,74 @@ export function PublicLanding({
           </div>
           <RescueTwinStudio
             currency={currency}
-            onSponsorPet={onSelectPet}
+            onSponsorPet={(id) => onSelectPet(id, null)}
             onDonated={onDonated}
           />
         </section>
 
-        {/* Section 4: How It Works + Live Impact + Shelter Portal CTA */}
+        {/* Section 6: Transparent Science, Anti-Bot/Anti-Fraud Safeguards & Unit Economics */}
         <section id="how-it-works" className="scroll-mt-20 space-y-6">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0EA5E9]">
-              <Cpu className="h-3.5 w-3.5" /> Verified Machine Learning Under the Hood
+              <Cpu className="h-3.5 w-3.5" /> Audited Machine Learning &amp; Anti-Abuse Architecture
             </div>
             <h2 className="mt-1 font-display text-3xl font-bold">
-              Built for Real Shelters, Audited Against Leakage
+              Built for Donor Trust &amp; Near-Zero Operating Cost
             </h2>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
-            <SpotlightCard className="p-5">
+          <div className="grid gap-5 lg:grid-cols-12">
+            <SpotlightCard className="p-5 lg:col-span-4">
               <div className="text-xs font-semibold text-[#10B981]">
-                01 · Calibrated Survival Pricing
+                01 · Why Survival Runway Pricing Works
               </div>
               <h3 className="mt-1 font-display text-lg font-semibold">
-                Honest Wait-Time Quartiles
+                120-Day Wait Divergence
               </h3>
               <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 Validated on 5-fold <code className="font-mono-num">RescuerID</code>-grouped splits
-                (0 rescuer leakage). Predicted vs actual long-stay rates track tightly from 28%
-                (Q1) to 74% (Q4).
+                (0 leakage, ECE <code className="font-mono-num">0.0054</code>). Urgent pets stay 3×
+                longer—our ranking focuses donor RM where bowls burn longest.
               </p>
+              <div className="mt-3">
+                {analytics ? (
+                  <EvilGlowingSurvivalChart data={analytics.survival_curves} height={155} />
+                ) : (
+                  <div className="h-[155px] animate-pulse rounded-xl bg-[var(--bg-subtle)]" />
+                )}
+              </div>
+            </SpotlightCard>
+
+            <SpotlightCard className="p-5 lg:col-span-4">
+              <div className="text-xs font-semibold text-[#F95738]">
+                02 · Anti-Bot &amp; Anti-Fraud Safeguards
+              </div>
+              <h3 className="mt-1 font-display text-lg font-semibold">
+                Protected Community + Listings
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                Vote-to-Feed Sponsor Match funds and shelter intake listings are guarded by strict
+                server-side verification so bots never drain sponsor pools.
+              </p>
+              <div className="mt-3 space-y-2 text-xs">
+                {[
+                  'Honeypot field + >250 ms human timing guard on every vote',
+                  'Per-session 15-vote match cap + SHA-256 IP rate throttling',
+                  'pHash duplicate scan & OOD non-pet rejection (< 0.3488 cos)',
+                  'TreeSHAP + honest RescuerID calibration (Q1 28% → Q4 74%)',
+                ].map((line) => (
+                  <div key={line} className="flex items-start gap-2">
+                    <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+                    <span>{line}</span>
+                  </div>
+                ))}
+              </div>
               {analytics && (
-                <div className="mt-3" style={{ width: '100%', height: 145 }}>
+                <div className="mt-3" style={{ width: '100%', height: 105 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={analytics.calibration_points}
-                      margin={{ top: 8, right: 12, left: -20, bottom: 0 }}
+                      margin={{ top: 6, right: 8, left: -24, bottom: 0 }}
                     >
                       <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" vertical={false} />
                       <XAxis dataKey="quartile" tick={{ fontSize: 9, fill: 'var(--text-muted)' }} axisLine={false} />
@@ -445,82 +718,45 @@ export function PublicLanding({
                           fontSize: '11px',
                         }}
                       />
-                      <Line
-                        type="monotone"
-                        dataKey="pred_pct"
-                        name="Predicted"
-                        stroke="var(--text-muted)"
-                        strokeDasharray="4 4"
-                        strokeWidth={2}
-                        isAnimationActive={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="actual_pct"
-                        name="Actual"
-                        stroke="#10B981"
-                        strokeWidth={2.5}
-                        isAnimationActive={false}
-                      />
+                      <Line type="monotone" dataKey="pred_pct" name="Predicted" stroke="var(--text-muted)" strokeDasharray="4 4" strokeWidth={2} isAnimationActive={false} />
+                      <Line type="monotone" dataKey="actual_pct" name="Actual" stroke="#10B981" strokeWidth={2.5} isAnimationActive={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
               )}
             </SpotlightCard>
 
-            <SpotlightCard className="flex flex-col justify-between p-5">
-              <div>
-                <div className="text-xs font-semibold text-[#F95738]">
-                  02 · Donor Trust &amp; Anti-Abuse
-                </div>
-                <h3 className="mt-1 font-display text-lg font-semibold">
-                  4-Layer Fraud &amp; OOD Screening
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  Every new fundraiser passes perceptual image hashing (catching duplicate or scraped
-                  photos across 14,652 listings), TF-IDF description clone checks, IsolationForest
-                  outlier scoring, and an OOD guard rejecting non-pet uploads.
-                </p>
-              </div>
-              <div className="mt-4 space-y-2 text-xs">
-                {[
-                  '104 exact & 115 near-dup photo clusters audited',
-                  'OOD guard rejects non-pet images (< 0.3488 cos)',
-                  'Rate-limited inference (30 req/min per IP)',
-                ].map((line) => (
-                  <div key={line} className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#10B981]" />
-                    <span>{line}</span>
-                  </div>
-                ))}
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard className="flex flex-col justify-between p-5">
+            <SpotlightCard className="flex flex-col justify-between p-5 lg:col-span-4">
               <div>
                 <div className="text-xs font-semibold text-[#0EA5E9]">
-                  03 · Ultra-Low Operating Cost
+                  03 · Ultra-Low CPU Operating Cost
                 </div>
                 <h3 className="mt-1 font-display text-lg font-semibold">
-                  72 MB Total Artifact Stack
+                  99%+ Net to Shelters
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  Powered by a single 16 MB <code className="font-mono-num">mobilenetv3_large_100</code>{' '}
-                  ONNX encoder (~2.6 ms/img on CPU) plus LightGBM. Zero PyTorch at serve time and zero
-                  external API fees.
+                <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  Runs purely on CPU via a single 16 MB{' '}
+                  <code className="font-mono-num">mobilenetv3_large_100</code> ONNX encoder +
+                  LightGBM—zero PyTorch at serve time and $0 external LLM/API bills.
                 </p>
               </div>
-              <div className="studio-subtle mt-4 space-y-1.5 rounded-xl p-3 text-xs">
+              <div className="my-3 flex justify-center">
+                <EvilSegmentedRing
+                  value={99}
+                  max={100}
+                  label="Net to Shelters"
+                  sublabel="$6/mo CPU VPS · $0 API"
+                  color="#10B981"
+                  size={106}
+                />
+              </div>
+              <div className="studio-subtle space-y-1.5 rounded-xl p-3 text-xs">
                 <div className="flex justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>Listing Analysis Latency</span>
-                  <strong className="font-mono-num">~45 ms CPU</strong>
+                  <span style={{ color: 'var(--text-muted)' }}>Image Inference Latency</span>
+                  <strong className="font-mono-num">2.6 ms CPU</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>14,652-Pet Twin Search</span>
-                  <strong className="font-mono-num">~28 ms CPU</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>Cost per 1,000 Active Users</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Cost / 1,000 Active Users</span>
                   <strong className="font-mono-num text-[#10B981]">&lt; $1.20 / mo</strong>
                 </div>
               </div>
@@ -528,15 +764,15 @@ export function PublicLanding({
           </div>
         </section>
 
-        {/* Live Community Impact & Shelter Ops ERP Callout */}
+        {/* Live Community Ledger + Shelter Ops ERP Callout */}
         <section id="impact" className="scroll-mt-20 grid gap-5 lg:grid-cols-12">
           <div className="studio-card p-6 lg:col-span-7">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-lg font-semibold">
-                Recent Community Pledges (Sandbox Ledger)
+                Verified Sandbox Pledge Ledger
               </h3>
               <span className="font-mono-num text-xs font-semibold text-[#10B981]">
-                {formatMoney(totalRaisedMyr, currency)} total
+                {formatMoney(directRaisedMyr, currency)} direct
               </span>
             </div>
             <div className="mt-4 space-y-2.5">
@@ -551,6 +787,7 @@ export function PublicLanding({
                     <strong className="text-[#F95738]">{tx.pet_name}</strong>
                     <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                       {tx.items.join(' · ')}
+                      {tx.squad ? ` · ${tx.squad}` : ''}
                     </div>
                   </div>
                   <span className="font-mono-num font-semibold text-[#10B981]">
@@ -614,8 +851,8 @@ export function PublicLanding({
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
           <span>
-            Built on PetFinder.my starter datasets (no live scraping) · Simulated payment hooks for
-            hackathon judging
+            Built on PetFinder.my starter datasets (no live scraping) · Simulated payment &amp;
+            sponsor-match hooks for hackathon judging
           </span>
           <div className="flex items-center gap-4">
             <button

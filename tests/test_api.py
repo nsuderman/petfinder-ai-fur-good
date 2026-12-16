@@ -220,3 +220,90 @@ def test_shelter_erp_roster_update_and_analytics(client: TestClient) -> None:
     assert len(an["confounding_chart"]) == 4
     assert len(an["photo_lift_chart"]) == 5
     assert len(an["calibration_points"]) == 4
+
+
+def test_community_hub_leaderboard_and_duel_antibot(client: TestClient) -> None:
+    import time
+
+    hub_resp = client.get("/api/community/hub")
+    assert hub_resp.status_code == 200
+    hub = hub_resp.json()
+    assert len(hub["top_donors"]) >= 5
+    assert len(hub["squad_standings"]) == 5
+    assert len(hub["almost_funded"]) == 4
+    assert len(hub["milestones"]) == 3
+    assert hub["combined_impact_myr"] > hub["direct_raised_myr"]
+
+    duel_resp = client.get("/api/community/duel")
+    assert duel_resp.status_code == 200
+    pair = duel_resp.json()
+    assert pair["left"]["PetID"] != pair["right"]["PetID"]
+    assert pair["issued_at_ms"] > 0
+
+    now_ms = int(time.time() * 1000)
+
+    # Layer 1 anti-bot honeypot rejection
+    bot_honeypot = client.post(
+        "/api/community/duel-vote",
+        json={
+            "winner_pet_id": pair["left"]["PetID"],
+            "loser_pet_id": pair["right"]["PetID"],
+            "session_id": "test-bot-hp",
+            "issued_at_ms": now_ms - 3000,
+            "honeypot": "http://spam.invalid",
+        },
+    )
+    assert bot_honeypot.status_code == 400
+
+    # Layer 2 anti-bot timing guard (< 250ms)
+    bot_fast = client.post(
+        "/api/community/duel-vote",
+        json={
+            "winner_pet_id": pair["left"]["PetID"],
+            "loser_pet_id": pair["right"]["PetID"],
+            "session_id": "test-bot-fast",
+            "issued_at_ms": now_ms,
+            "honeypot": "",
+        },
+    )
+    assert bot_fast.status_code == 429
+
+    # Valid human vote
+    human_vote = client.post(
+        "/api/community/duel-vote",
+        json={
+            "winner_pet_id": pair["left"]["PetID"],
+            "loser_pet_id": pair["right"]["PetID"],
+            "session_id": "test-human-session-1",
+            "issued_at_ms": now_ms - 2500,
+            "honeypot": "",
+        },
+    )
+    assert human_vote.status_code == 200
+    hv = human_vote.json()
+    assert hv["anti_bot_status"] == "verified_human"
+    assert hv["sponsor_match_myr"] == 1.0
+    assert "next_pair" in hv
+
+    # Squad donation + leaderboard update
+    don = client.post(
+        "/api/donations",
+        json={
+            "pet_id": "3bbbccce4",
+            "pet_name": "Browny",
+            "flow_type": "untilhome_runway",
+            "items": ["Quick Care Boost"],
+            "amount_myr": 500.0,
+            "donor_name": "Leaderboard Champion Test",
+            "squad": "Penang Paw Patrol",
+            "payment_method": "duitnow_sandbox",
+        },
+    )
+    assert don.status_code == 200
+    rc = don.json()["receipt"]
+    assert rc["squad"] == "Penang Paw Patrol"
+    assert rc["donor_rank"] == 1
+    assert rc["badge"]["tier"] == "legend"
+
+    hub_after = client.get("/api/community/hub").json()
+    assert hub_after["top_donors"][0]["donor_name"] == "Leaderboard Champion Test"

@@ -213,8 +213,13 @@ export function SponsorRunway({
                         </span>
                       )}
                     </div>
-                    <div className="font-mono-num absolute bottom-2.5 right-2.5 rounded-lg bg-black/75 px-2 py-0.5 text-[11px] text-white backdrop-blur-xs">
-                      Appeal {Math.round(pet.pawpularity_score)}/100
+                    <div className="font-mono-num absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+                      <span className="rounded-lg bg-[#10B981] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                        2× Match
+                      </span>
+                      <span className="rounded-lg bg-black/75 px-2 py-0.5 text-[11px] text-white backdrop-blur-xs">
+                        Appeal {Math.round(pet.pawpularity_score)}/100
+                      </span>
                     </div>
                   </div>
 

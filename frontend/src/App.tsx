@@ -114,7 +114,13 @@ export function App() {
   const [options, setOptions] = useState<OptionsResponse | null>(null);
   const [ledger, setLedger] = useState<LedgerSummary | null>(null);
   const [activePetId, setActivePetId] = useState<string | null>(null);
+  const [activePresetMyr, setActivePresetMyr] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const openSponsorModal = (petId: string, presetAmountMyr?: number | null) => {
+    setActivePresetMyr(presetAmountMyr ?? null);
+    setActivePetId(petId);
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -287,8 +293,9 @@ export function App() {
           refreshKey={refreshKey}
           onChangeCurrency={setCurrency}
           onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-          onSelectPet={(id) => setActivePetId(id)}
+          onSelectPet={openSponsorModal}
           onDonated={handleDonated}
+          onVoteRecorded={() => setRefreshKey((k) => k + 1)}
           onEnterPortal={goToPortal}
         />
       ) : (
@@ -435,7 +442,7 @@ export function App() {
                       ledger={ledger}
                       refreshKey={refreshKey}
                       onNavigate={setTab}
-                      onSelectPet={(id) => setActivePetId(id)}
+                      onSelectPet={(id) => openSponsorModal(id)}
                     />
                   )}
                   {tab === 'runway' && (
@@ -443,13 +450,13 @@ export function App() {
                       currency={currency}
                       states={options?.states ?? []}
                       refreshKey={refreshKey}
-                      onSelectPet={(id) => setActivePetId(id)}
+                      onSelectPet={(id) => openSponsorModal(id)}
                     />
                   )}
                   {tab === 'twin' && (
                     <RescueTwinStudio
                       currency={currency}
-                      onSponsorPet={(id) => setActivePetId(id)}
+                      onSponsorPet={(id) => openSponsorModal(id)}
                       onDonated={handleDonated}
                     />
                   )}
@@ -457,7 +464,7 @@ export function App() {
                     <ShelterTracker
                       currency={currency}
                       refreshKey={refreshKey}
-                      onSponsorPet={(id) => setActivePetId(id)}
+                      onSponsorPet={(id) => openSponsorModal(id)}
                       onGoToIntake={() => setTab('intake')}
                     />
                   )}
@@ -478,15 +485,19 @@ export function App() {
             open={paletteOpen}
             onClose={() => setPaletteOpen(false)}
             onNavigate={setTab}
-            onSponsorPet={(id) => setActivePetId(id)}
+            onSponsorPet={(id) => openSponsorModal(id)}
           />
         </div>
       )}
 
       <SponsorModal
         petId={activePetId}
+        presetAmountMyr={activePresetMyr}
         currency={currency}
-        onClose={() => setActivePetId(null)}
+        onClose={() => {
+          setActivePetId(null);
+          setActivePresetMyr(null);
+        }}
         onDonated={handleDonated}
       />
     </>

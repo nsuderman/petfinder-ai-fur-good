@@ -1,7 +1,10 @@
 import type {
   AnalyzeListingResponse,
+  CommunityHubResponse,
   Currency,
   DonationReceipt,
+  DuelPairResponse,
+  DuelVoteResponse,
   FindTwinResponse,
   LedgerSummary,
   OptionsResponse,
@@ -11,6 +14,14 @@ import type {
   RosterResponse,
   ShelterAnimal,
 } from './types';
+
+export const RESCUE_SQUADS: { name: string; region: string }[] = [
+  { name: 'KL Cat Crew', region: 'Kuala Lumpur' },
+  { name: 'Selangor Dog Rescue', region: 'Selangor' },
+  { name: 'Penang Paw Patrol', region: 'Pulau Pinang' },
+  { name: 'Johor Foster Heroes', region: 'Johor' },
+  { name: 'Global Fur Allies', region: 'Worldwide' },
+];
 
 const MYR_PER_USD = 4.3;
 
@@ -115,6 +126,7 @@ export async function createDonation(payload: {
   items: string[];
   amount_myr: number;
   donor_name: string;
+  squad?: string;
   payment_method: 'duitnow_sandbox' | 'stripe_sandbox';
 }): Promise<{ receipt: DonationReceipt; ledger: LedgerSummary }> {
   const res = await fetch('/api/donations', {
@@ -167,4 +179,29 @@ export async function fetchShelterAnalytics(): Promise<PortfolioAnalytics> {
 export async function fetchSpotlight(): Promise<{ items: PetSummary[] }> {
   const res = await fetch('/api/spotlight');
   return handleJson<{ items: PetSummary[] }>(res);
+}
+
+export async function fetchCommunityHub(): Promise<CommunityHubResponse> {
+  const res = await fetch('/api/community/hub');
+  return handleJson<CommunityHubResponse>(res);
+}
+
+export async function fetchDuelPair(): Promise<DuelPairResponse> {
+  const res = await fetch('/api/community/duel');
+  return handleJson<DuelPairResponse>(res);
+}
+
+export async function submitDuelVote(payload: {
+  winner_pet_id: string;
+  loser_pet_id: string;
+  session_id: string;
+  issued_at_ms: number;
+  honeypot?: string;
+}): Promise<DuelVoteResponse> {
+  const res = await fetch('/api/community/duel-vote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleJson<DuelVoteResponse>(res);
 }
