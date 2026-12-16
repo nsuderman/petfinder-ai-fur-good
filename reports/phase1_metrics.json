@@ -1,0 +1,921 @@
+{
+  "adoption": {
+    "audit": {
+      "n_rows": 14993,
+      "n_cols": 24,
+      "missing_counts": {
+        "Name": 1265,
+        "Description": 13
+      },
+      "class_distribution": {
+        "0": 410,
+        "1": 3090,
+        "2": 4037,
+        "3": 3259,
+        "4": 4197
+      },
+      "species_distribution": {
+        "1": 8132,
+        "2": 6861
+      },
+      "n_unique_rescuers": 5595,
+      "top10_rescuers_share": 0.1271926899219636,
+      "pct_rescuers_gt1_pet": 0.32386058981233246,
+      "fold_rescuer_overlap": 0
+    },
+    "confounding": {
+      "medical": {
+        "Sterilized": {
+          "overall": [
+            {
+              "Sterilized": 1,
+              "count": 3101,
+              "p_stay_gt_30": 0.6485004837149306,
+              "mean_speed": 2.9022895840051595,
+              "mean_age_months": 22.464366333440825,
+              "label": "Yes"
+            },
+            {
+              "Sterilized": 2,
+              "count": 10077,
+              "p_stay_gt_30": 0.43733253944626377,
+              "mean_speed": 2.361714796070259,
+              "mean_age_months": 5.956236975290265,
+              "label": "No"
+            },
+            {
+              "Sterilized": 3,
+              "count": 1815,
+              "p_stay_gt_30": 0.571900826446281,
+              "mean_speed": 2.716253443526171,
+              "mean_age_months": 14.889807162534435,
+              "label": "Not Sure"
+            }
+          ],
+          "by_age": [
+            {
+              "age_bracket": "0-3m",
+              "Sterilized": 1,
+              "count": 279,
+              "p_stay_gt_30": 0.5842293906810035,
+              "mean_speed": 2.6917562724014337,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Sterilized": 2,
+              "count": 6919,
+              "p_stay_gt_30": 0.3906633906633907,
+              "mean_speed": 2.2443994796935973,
+              "label": "No"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Sterilized": 3,
+              "count": 754,
+              "p_stay_gt_30": 0.5212201591511937,
+              "mean_speed": 2.5716180371352784,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Sterilized": 1,
+              "count": 1369,
+              "p_stay_gt_30": 0.664718772826881,
+              "mean_speed": 2.9488677867056245,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Sterilized": 2,
+              "count": 2314,
+              "p_stay_gt_30": 0.5496974935177182,
+              "mean_speed": 2.6508210890233364,
+              "label": "No"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Sterilized": 3,
+              "count": 576,
+              "p_stay_gt_30": 0.6076388888888888,
+              "mean_speed": 2.84375,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Sterilized": 1,
+              "count": 946,
+              "p_stay_gt_30": 0.6670190274841438,
+              "mean_speed": 2.963002114164905,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Sterilized": 2,
+              "count": 568,
+              "p_stay_gt_30": 0.5422535211267606,
+              "mean_speed": 2.579225352112676,
+              "label": "No"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Sterilized": 3,
+              "count": 310,
+              "p_stay_gt_30": 0.6225806451612903,
+              "mean_speed": 2.806451612903226,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "37m+",
+              "Sterilized": 1,
+              "count": 507,
+              "p_stay_gt_30": 0.6055226824457594,
+              "mean_speed": 2.7790927021696255,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "37m+",
+              "Sterilized": 2,
+              "count": 276,
+              "p_stay_gt_30": 0.4492753623188406,
+              "mean_speed": 2.431159420289855,
+              "label": "No"
+            },
+            {
+              "age_bracket": "37m+",
+              "Sterilized": 3,
+              "count": 175,
+              "p_stay_gt_30": 0.5828571428571429,
+              "mean_speed": 2.76,
+              "label": "Not Sure"
+            }
+          ]
+        },
+        "Vaccinated": {
+          "overall": [
+            {
+              "Vaccinated": 1,
+              "count": 5898,
+              "p_stay_gt_30": 0.5618853848762292,
+              "mean_speed": 2.6700576466598847,
+              "mean_age_months": 16.316547982366902,
+              "label": "Yes"
+            },
+            {
+              "Vaccinated": 2,
+              "count": 7227,
+              "p_stay_gt_30": 0.43337484433374845,
+              "mean_speed": 2.361975923619759,
+              "mean_age_months": 4.301369863013699,
+              "label": "No"
+            },
+            {
+              "Vaccinated": 3,
+              "count": 1868,
+              "p_stay_gt_30": 0.5406852248394004,
+              "mean_speed": 2.629014989293362,
+              "mean_age_months": 15.731798715203427,
+              "label": "Not Sure"
+            }
+          ],
+          "by_age": [
+            {
+              "age_bracket": "0-3m",
+              "Vaccinated": 1,
+              "count": 1865,
+              "p_stay_gt_30": 0.4648793565683646,
+              "mean_speed": 2.4262734584450403,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Vaccinated": 2,
+              "count": 5356,
+              "p_stay_gt_30": 0.3786407766990291,
+              "mean_speed": 2.216952949962659,
+              "label": "No"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Vaccinated": 3,
+              "count": 731,
+              "p_stay_gt_30": 0.49794801641586867,
+              "mean_speed": 2.489740082079343,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Vaccinated": 1,
+              "count": 2176,
+              "p_stay_gt_30": 0.6213235294117647,
+              "mean_speed": 2.8166360294117645,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Vaccinated": 2,
+              "count": 1481,
+              "p_stay_gt_30": 0.5698852126941256,
+              "mean_speed": 2.7265361242403783,
+              "label": "No"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Vaccinated": 3,
+              "count": 602,
+              "p_stay_gt_30": 0.5581395348837209,
+              "mean_speed": 2.727574750830565,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Vaccinated": 1,
+              "count": 1148,
+              "p_stay_gt_30": 0.6141114982578397,
+              "mean_speed": 2.8013937282229966,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Vaccinated": 2,
+              "count": 322,
+              "p_stay_gt_30": 0.6770186335403726,
+              "mean_speed": 2.9937888198757765,
+              "label": "No"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Vaccinated": 3,
+              "count": 354,
+              "p_stay_gt_30": 0.5903954802259888,
+              "mean_speed": 2.7062146892655368,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "37m+",
+              "Vaccinated": 1,
+              "count": 709,
+              "p_stay_gt_30": 0.5500705218617772,
+              "mean_speed": 2.6488011283497883,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "37m+",
+              "Vaccinated": 2,
+              "count": 68,
+              "p_stay_gt_30": 0.6176470588235294,
+              "mean_speed": 2.8529411764705883,
+              "label": "No"
+            },
+            {
+              "age_bracket": "37m+",
+              "Vaccinated": 3,
+              "count": 181,
+              "p_stay_gt_30": 0.5580110497237569,
+              "mean_speed": 2.712707182320442,
+              "label": "Not Sure"
+            }
+          ]
+        },
+        "Dewormed": {
+          "overall": [
+            {
+              "Dewormed": 1,
+              "count": 8397,
+              "p_stay_gt_30": 0.5176848874598071,
+              "mean_speed": 2.5625818744789806,
+              "mean_age_months": 12.774324163391688,
+              "label": "Yes"
+            },
+            {
+              "Dewormed": 2,
+              "count": 4815,
+              "p_stay_gt_30": 0.4431983385254413,
+              "mean_speed": 2.3892004153686397,
+              "mean_age_months": 4.451298026998962,
+              "label": "No"
+            },
+            {
+              "Dewormed": 3,
+              "count": 1781,
+              "p_stay_gt_30": 0.5474452554744526,
+              "mean_speed": 2.6428972487366647,
+              "mean_age_months": 15.726558113419427,
+              "label": "Not Sure"
+            }
+          ],
+          "by_age": [
+            {
+              "age_bracket": "0-3m",
+              "Dewormed": 1,
+              "count": 3679,
+              "p_stay_gt_30": 0.4134275618374558,
+              "mean_speed": 2.3022560478390868,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Dewormed": 2,
+              "count": 3567,
+              "p_stay_gt_30": 0.3868797308662742,
+              "mean_speed": 2.2385758340342026,
+              "label": "No"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Dewormed": 3,
+              "count": 706,
+              "p_stay_gt_30": 0.5070821529745042,
+              "mean_speed": 2.498583569405099,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Dewormed": 1,
+              "count": 2723,
+              "p_stay_gt_30": 0.6022769004774147,
+              "mean_speed": 2.770473742196107,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Dewormed": 2,
+              "count": 973,
+              "p_stay_gt_30": 0.5889003083247688,
+              "mean_speed": 2.7852004110996917,
+              "label": "No"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Dewormed": 3,
+              "count": 563,
+              "p_stay_gt_30": 0.566607460035524,
+              "mean_speed": 2.761989342806394,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Dewormed": 1,
+              "count": 1270,
+              "p_stay_gt_30": 0.6196850393700788,
+              "mean_speed": 2.8236220472440943,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Dewormed": 2,
+              "count": 216,
+              "p_stay_gt_30": 0.6805555555555556,
+              "mean_speed": 2.9722222222222223,
+              "label": "No"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Dewormed": 3,
+              "count": 338,
+              "p_stay_gt_30": 0.5857988165680473,
+              "mean_speed": 2.6923076923076925,
+              "label": "Not Sure"
+            },
+            {
+              "age_bracket": "37m+",
+              "Dewormed": 1,
+              "count": 725,
+              "p_stay_gt_30": 0.5503448275862068,
+              "mean_speed": 2.64551724137931,
+              "label": "Yes"
+            },
+            {
+              "age_bracket": "37m+",
+              "Dewormed": 2,
+              "count": 59,
+              "p_stay_gt_30": 0.576271186440678,
+              "mean_speed": 2.830508474576271,
+              "label": "No"
+            },
+            {
+              "age_bracket": "37m+",
+              "Dewormed": 3,
+              "count": 174,
+              "p_stay_gt_30": 0.5747126436781609,
+              "mean_speed": 2.7471264367816093,
+              "label": "Not Sure"
+            }
+          ]
+        },
+        "Health": {
+          "overall": [
+            {
+              "Health": 1,
+              "count": 14478,
+              "p_stay_gt_30": 0.49468158585439975,
+              "mean_speed": 2.510498687664042,
+              "mean_age_months": 10.099046829672607,
+              "label": "Healthy"
+            },
+            {
+              "Health": 2,
+              "count": 481,
+              "p_stay_gt_30": 0.5592515592515592,
+              "mean_speed": 2.6590436590436592,
+              "mean_age_months": 20.04989604989605,
+              "label": "Minor Injury"
+            },
+            {
+              "Health": 3,
+              "count": 34,
+              "p_stay_gt_30": 0.7352941176470589,
+              "mean_speed": 3.0294117647058822,
+              "mean_age_months": 25.0,
+              "label": "Serious Injury"
+            }
+          ],
+          "by_age": [
+            {
+              "age_bracket": "0-3m",
+              "Health": 1,
+              "count": 7765,
+              "p_stay_gt_30": 0.4088860270444301,
+              "mean_speed": 2.2888602704443013,
+              "label": "Healthy"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Health": 2,
+              "count": 178,
+              "p_stay_gt_30": 0.449438202247191,
+              "mean_speed": 2.393258426966292,
+              "label": "Minor Injury"
+            },
+            {
+              "age_bracket": "0-3m",
+              "Health": 3,
+              "count": 9,
+              "p_stay_gt_30": 0.4444444444444444,
+              "mean_speed": 2.2222222222222223,
+              "label": "Serious Injury"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Health": 1,
+              "count": 4122,
+              "p_stay_gt_30": 0.5917030567685589,
+              "mean_speed": 2.7651625424551187,
+              "label": "Healthy"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Health": 2,
+              "count": 127,
+              "p_stay_gt_30": 0.6535433070866141,
+              "mean_speed": 2.9448818897637796,
+              "label": "Minor Injury"
+            },
+            {
+              "age_bracket": "4-12m",
+              "Health": 3,
+              "count": 10,
+              "p_stay_gt_30": 1.0,
+              "mean_speed": 3.7,
+              "label": "Serious Injury"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Health": 1,
+              "count": 1723,
+              "p_stay_gt_30": 0.6169471851421938,
+              "mean_speed": 2.8102147417295416,
+              "label": "Healthy"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Health": 2,
+              "count": 93,
+              "p_stay_gt_30": 0.6666666666666666,
+              "mean_speed": 2.903225806451613,
+              "label": "Minor Injury"
+            },
+            {
+              "age_bracket": "13-36m",
+              "Health": 3,
+              "count": 8,
+              "p_stay_gt_30": 0.875,
+              "mean_speed": 3.25,
+              "label": "Serious Injury"
+            },
+            {
+              "age_bracket": "37m+",
+              "Health": 1,
+              "count": 868,
+              "p_stay_gt_30": 0.5587557603686636,
+              "mean_speed": 2.6889400921658986,
+              "label": "Healthy"
+            },
+            {
+              "age_bracket": "37m+",
+              "Health": 2,
+              "count": 83,
+              "p_stay_gt_30": 0.5301204819277109,
+              "mean_speed": 2.5180722891566263,
+              "label": "Minor Injury"
+            },
+            {
+              "age_bracket": "37m+",
+              "Health": 3,
+              "count": 7,
+              "p_stay_gt_30": 0.5714285714285714,
+              "mean_speed": 2.857142857142857,
+              "label": "Serious Injury"
+            }
+          ]
+        }
+      },
+      "photo_amt": [
+        {
+          "photo_bucket": "0",
+          "count": 341,
+          "p_stay_gt_30": 0.7243401759530792,
+          "mean_speed": 3.1085043988269794
+        },
+        {
+          "photo_bucket": "1",
+          "count": 3075,
+          "p_stay_gt_30": 0.5209756097560976,
+          "mean_speed": 2.600650406504065
+        },
+        {
+          "photo_bucket": "2-3",
+          "count": 5029,
+          "p_stay_gt_30": 0.48836746868164643,
+          "mean_speed": 2.502883276993438
+        },
+        {
+          "photo_bucket": "4-5",
+          "count": 4028,
+          "p_stay_gt_30": 0.4642502482621648,
+          "mean_speed": 2.438430983118173
+        },
+        {
+          "photo_bucket": "6+",
+          "count": 2520,
+          "p_stay_gt_30": 0.5083333333333333,
+          "mean_speed": 2.4853174603174604
+        }
+      ],
+      "desc_len": [
+        {
+          "desc_bucket": "missing(0)",
+          "count": 13,
+          "p_stay_gt_30": 0.46153846153846156,
+          "mean_speed": 2.6923076923076925
+        },
+        {
+          "desc_bucket": "1-50",
+          "count": 1550,
+          "p_stay_gt_30": 0.49870967741935485,
+          "mean_speed": 2.5135483870967743
+        },
+        {
+          "desc_bucket": "51-150",
+          "count": 3404,
+          "p_stay_gt_30": 0.5158636897767332,
+          "mean_speed": 2.5854876615746183
+        },
+        {
+          "desc_bucket": "151-350",
+          "count": 5012,
+          "p_stay_gt_30": 0.49002394253790904,
+          "mean_speed": 2.499800478850758
+        },
+        {
+          "desc_bucket": "351+",
+          "count": 5014,
+          "p_stay_gt_30": 0.4916234543278819,
+          "mean_speed": 2.4866374152373356
+        }
+      ]
+    },
+    "duplicates": {
+      "primary_images_hashed": 14652,
+      "primary_images_missing_or_corrupt": 341,
+      "exact_phash_pairs": 104,
+      "exact_phash_cross_rescuer_pairs": 40,
+      "exact_phash_clusters": 98,
+      "exact_phash_cross_rescuer_clusters": 39,
+      "near_phash_d6_pairs": 115,
+      "near_phash_d6_cross_rescuer_pairs": 49,
+      "near_phash_d6_clusters": 109,
+      "near_phash_d6_cross_rescuer_clusters": 48,
+      "duplicate_desc_groups_len_gt_20": 288,
+      "duplicate_desc_cross_rescuer_groups": 8
+    },
+    "baselines": {
+      "baseline0_prior": {
+        "log_loss": 1.4653755346583517,
+        "qwk_argmax": NaN,
+        "qwk_nested_opt": NaN,
+        "stay30_auc_raw": 0.49968170259908057,
+        "stay30_brier_raw": 0.24999275471099075,
+        "stay30_ece_raw": 1.0341695938498319e-07,
+        "stay30_auc_cal": 0.49968170259908057,
+        "stay30_brier_cal": 0.24999275471099075,
+        "stay30_ece_cal": 1.0341695938498319e-07,
+        "not_adopted_100d_auc": 0.4996585803847434,
+        "not_adopted_100d_brier": 0.2015695105006498
+      },
+      "baseline1_logreg": {
+        "log_loss": 1.4109705482030712,
+        "qwk_argmax": 0.2583902961314136,
+        "qwk_nested_opt": 0.2978788100608353,
+        "stay30_auc_raw": 0.6552924029722326,
+        "stay30_brier_raw": 0.23238566192004148,
+        "stay30_ece_raw": 0.016627292455266722,
+        "stay30_auc_cal": 0.6510883486246107,
+        "stay30_brier_cal": 0.23233936678818207,
+        "stay30_ece_cal": 0.0062791855488334,
+        "not_adopted_100d_auc": 0.6944335051863559,
+        "not_adopted_100d_brier": 0.1823326063961485
+      },
+      "baseline2_lgbm": {
+        "log_loss": 1.367896226366981,
+        "qwk_argmax": 0.3276204467130648,
+        "qwk_nested_opt": 0.3565500626898209,
+        "stay30_auc_raw": 0.690983823509314,
+        "stay30_brier_raw": 0.22229529618964738,
+        "stay30_ece_raw": 0.01788885618713494,
+        "stay30_auc_cal": 0.687578333155859,
+        "stay30_brier_cal": 0.22266552447204757,
+        "stay30_ece_cal": 0.006297851084282487,
+        "not_adopted_100d_auc": 0.7507018854572722,
+        "not_adopted_100d_brier": 0.1690892102494314
+      }
+    },
+    "error_analysis_b2": {
+      "species_dog": {
+        "count": 8132,
+        "log_loss": 1.3378911664097441,
+        "qwk_nested_opt": 0.3812705860740643,
+        "stay30_brier_cal": 0.21998855426305033,
+        "stay30_ece_cal": 0.016623991427575636,
+        "actual_stay30_rate": 0.5365223807181505
+      },
+      "species_cat": {
+        "count": 6861,
+        "log_loss": 1.4034597225879768,
+        "qwk_nested_opt": 0.30598545972409186,
+        "stay30_brier_cal": 0.22583840331471855,
+        "stay30_ece_cal": 0.010407504362037445,
+        "actual_stay30_rate": 0.4508089199825098
+      },
+      "age_0_3m": {
+        "count": 7952,
+        "log_loss": 1.4067642314746402,
+        "qwk_nested_opt": 0.23423415265884606,
+        "stay30_brier_cal": 0.22806448855943817,
+        "stay30_ece_cal": 0.010910629900564184,
+        "actual_stay30_rate": 0.4098340040241449
+      },
+      "age_4_12m": {
+        "count": 4259,
+        "log_loss": 1.3348683518074667,
+        "qwk_nested_opt": 0.29282418927088993,
+        "stay30_brier_cal": 0.22198734534991574,
+        "stay30_ece_cal": 0.01539833184268786,
+        "actual_stay30_rate": 0.5945057525240667
+      },
+      "age_13_36m": {
+        "count": 1824,
+        "log_loss": 1.2938546127297188,
+        "qwk_nested_opt": 0.3859134110339272,
+        "stay30_brier_cal": 0.2046598325343984,
+        "stay30_ece_cal": 0.028083303007998918,
+        "actual_stay30_rate": 0.6206140350877193
+      },
+      "age_37m_plus": {
+        "count": 958,
+        "log_loss": 1.3330728906751563,
+        "qwk_nested_opt": 0.4029516095137682,
+        "stay30_brier_cal": 0.2151479718128634,
+        "stay30_ece_cal": 0.02650417339204659,
+        "actual_stay30_rate": 0.5563674321503131
+      },
+      "desc_missing": {
+        "count": 13,
+        "log_loss": 1.3651750326479817,
+        "qwk_nested_opt": 0.2587719298245613,
+        "stay30_brier_cal": 0.24338873664750565,
+        "stay30_ece_cal": 0.388743181995348,
+        "actual_stay30_rate": 0.46153846153846156
+      },
+      "desc_present": {
+        "count": 14980,
+        "log_loss": 1.3678985878835597,
+        "qwk_nested_opt": 0.3566674987128745,
+        "stay30_brier_cal": 0.22264754037603415,
+        "stay30_ece_cal": 0.0059659559372969035,
+        "actual_stay30_rate": 0.49732977303070763
+      },
+      "photo_amt_0": {
+        "count": 341,
+        "log_loss": 1.1724937034398732,
+        "qwk_nested_opt": 0.20817793401065998,
+        "stay30_brier_cal": 0.18390260568764585,
+        "stay30_ece_cal": 0.04676227090697516,
+        "actual_stay30_rate": 0.7243401759530792
+      },
+      "photo_amt_gt0": {
+        "count": 14652,
+        "log_loss": 1.3724438826813508,
+        "qwk_nested_opt": 0.35275498523750315,
+        "stay30_brier_cal": 0.22356766447378668,
+        "stay30_ece_cal": 0.005719400066835076,
+        "actual_stay30_rate": 0.492014742014742
+      }
+    }
+  },
+  "pawpularity": {
+    "audit": {
+      "n_rows": 9912,
+      "mean": 38.03904358353511,
+      "std": 20.59095133915306,
+      "median": 33.0,
+      "min": 1.0,
+      "max": 100.0,
+      "pct_eq_100": 0.029055690072639227,
+      "flag_stats": [
+        {
+          "flag": "Subject Focus",
+          "positive_rate": 0.027643260694108152,
+          "mean_if_1": 36.83576642335766,
+          "mean_if_0": 38.07325171197344,
+          "delta": -1.2374852886157797,
+          "pearson_r": -0.009853058956745516,
+          "spearman_rho": -0.011401339307990137
+        },
+        {
+          "flag": "Eyes",
+          "positive_rate": 0.7725988700564972,
+          "mean_if_1": 37.96435100548446,
+          "mean_if_0": 38.29281277728483,
+          "delta": -0.3284617718003702,
+          "pearson_r": -0.006686236937705214,
+          "spearman_rho": 0.004588018252227891
+        },
+        {
+          "flag": "Face",
+          "positive_rate": 0.903954802259887,
+          "mean_if_1": 38.09285714285714,
+          "mean_if_0": 37.53256302521008,
+          "delta": 0.5602941176470608,
+          "pearson_r": 0.008017719093295437,
+          "spearman_rho": 0.021055643893523712
+        },
+        {
+          "flag": "Near",
+          "positive_rate": 0.8615819209039548,
+          "mean_if_1": 38.047306791569085,
+          "mean_if_0": 37.987609329446066,
+          "delta": 0.05969746212301885,
+          "pearson_r": 0.0010012076379124748,
+          "spearman_rho": -0.006498833003725152
+        },
+        {
+          "flag": "Action",
+          "positive_rate": 0.009987893462469734,
+          "mean_if_1": 37.75757575757576,
+          "mean_if_0": 38.041883216141855,
+          "delta": -0.2843074585660972,
+          "pearson_r": -0.0013729952800716231,
+          "spearman_rho": -0.0012297766176648927
+        },
+        {
+          "flag": "Accessory",
+          "positive_rate": 0.06779661016949153,
+          "mean_if_1": 39.05357142857143,
+          "mean_if_0": 37.96525974025974,
+          "delta": 1.0883116883116912,
+          "pearson_r": 0.013287283765039503,
+          "spearman_rho": 0.012080612768397522
+        },
+        {
+          "flag": "Group",
+          "positive_rate": 0.12933817594834543,
+          "mean_if_1": 38.9188767550702,
+          "mean_if_0": 37.90834298957126,
+          "delta": 1.0105337654989412,
+          "pearson_r": 0.016468821947931377,
+          "spearman_rho": 0.03206787349999338
+        },
+        {
+          "flag": "Collage",
+          "positive_rate": 0.04963680387409201,
+          "mean_if_1": 38.19512195121951,
+          "mean_if_0": 38.03089171974522,
+          "delta": 0.16423023147429205,
+          "pearson_r": 0.0017323011836919032,
+          "spearman_rho": 0.0050377782232272185
+        },
+        {
+          "flag": "Human",
+          "positive_rate": 0.16626311541565778,
+          "mean_if_1": 38.22269417475728,
+          "mean_if_0": 38.002420135527586,
+          "delta": 0.22027403922969313,
+          "pearson_r": 0.003982899682517235,
+          "spearman_rho": 0.00988446565174033
+        },
+        {
+          "flag": "Occlusion",
+          "positive_rate": 0.1720137207425343,
+          "mean_if_1": 38.12844574780058,
+          "mean_if_0": 38.020470330205924,
+          "delta": 0.107975417594659,
+          "pearson_r": 0.001978980865502391,
+          "spearman_rho": 0.01702399316156359
+        },
+        {
+          "flag": "Info",
+          "positive_rate": 0.06123890234059726,
+          "mean_if_1": 37.65733113673806,
+          "mean_if_0": 38.06394411606663,
+          "delta": -0.4066129793285711,
+          "pearson_r": -0.004734739243659449,
+          "spearman_rho": 0.0006266662325398908
+        },
+        {
+          "flag": "Blur",
+          "positive_rate": 0.07041969330104923,
+          "mean_if_1": 36.277936962750715,
+          "mean_if_0": 38.17245495984372,
+          "delta": -1.8945179970930042,
+          "pearson_r": -0.023540346161565192,
+          "spearman_rho": -0.028509869170930523
+        }
+      ]
+    },
+    "baselines": {
+      "baseline0_mean": {
+        "rmse": 20.591158080732185,
+        "spearman_rho": -0.0015768682894288508
+      },
+      "baseline1_ridge_flags": {
+        "rmse": 20.59291234615606,
+        "spearman_rho": 0.01836277864182887
+      },
+      "baseline2_lgbm_flags_img": {
+        "rmse": 20.542569687286996,
+        "spearman_rho": 0.06893300687216179
+      }
+    },
+    "top_feature_importances_gain": [
+      {
+        "feature": "img_bytes",
+        "gain": 599519.4463378906
+      },
+      {
+        "feature": "bright_mean",
+        "gain": 575192.4647460938
+      },
+      {
+        "feature": "grad_center",
+        "gain": 529079.7400512695
+      },
+      {
+        "feature": "center_bright",
+        "gain": 527927.7670898438
+      },
+      {
+        "feature": "sat_mean",
+        "gain": 455176.83510742185
+      },
+      {
+        "feature": "center_sharpness_ratio",
+        "gain": 417590.0279907227
+      },
+      {
+        "feature": "grad_all",
+        "gain": 350311.16367187497
+      },
+      {
+        "feature": "bright_std",
+        "gain": 335972.5581787109
+      },
+      {
+        "feature": "img_area",
+        "gain": 238582.43994140625
+      },
+      {
+        "feature": "img_aspect",
+        "gain": 217796.72310791013
+      },
+      {
+        "feature": "img_height",
+        "gain": 208902.95405273436
+      },
+      {
+        "feature": "img_width",
+        "gain": 197826.78220214843
+      }
+    ]
+  }
+}

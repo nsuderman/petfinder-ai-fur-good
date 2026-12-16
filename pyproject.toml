@@ -1,0 +1,26 @@
+[project]
+name = "petfinder-ai-fur-good"
+version = "0.1.0"
+description = "UntilHome + Rescue Twin: Digital fundraising platform for PetFinder.my AI Fur Good"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kaggle",
+    "six",
+    "pandas",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "lightgbm",
+    "pillow",
+    "imagehash",
+    "pyarrow",
+    "tqdm",
+    "matplotlib",
+    "torch",
+    "torchvision",
+    "timm",
+    "onnx",
+    "onnxscript",
+    "onnxruntime",
+    "vaderSentiment",
+]

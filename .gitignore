@@ -1,0 +1,14 @@
+.venv/
+data/
+*.zip
+*.onnx
+*.npy
+*.parquet
+*.joblib
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+.env
+.env.*
