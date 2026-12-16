@@ -48,7 +48,7 @@ function CustomTooltip({
             <span className="flex items-center gap-1.5 opacity-85">
               <span
                 className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: entry.color || '#10B981' }}
+                style={{ backgroundColor: entry.color || '#2D6A5B' }}
               />
               {entry.name}
             </span>
@@ -88,11 +88,11 @@ export function EvilGlowingSurvivalChart({
         <AreaChart data={data} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
           <defs>
             <pattern id={hatchId} width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#F95738" strokeOpacity={0.18} strokeWidth="1.5" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#C84B31" strokeOpacity={0.18} strokeWidth="1.5" />
             </pattern>
             <linearGradient id={`grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10B981" stopOpacity={0.22} />
-              <stop offset="100%" stopColor="#10B981" stopOpacity={0.0} />
+              <stop offset="0%" stopColor="#2D6A5B" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="#2D6A5B" stopOpacity={0.0} />
             </linearGradient>
             <filter id={glowId} x="-15%" y="-15%" width="130%" height="130%">
               <feGaussianBlur stdDeviation="2.5" result="blur" />
@@ -121,19 +121,19 @@ export function EvilGlowingSurvivalChart({
             type="monotone"
             dataKey="urgent_pct"
             name="Long-Stay Cohort (% Waiting)"
-            stroke="#F95738"
+            stroke="#C84B31"
             strokeWidth={2.5}
             fill={`url(#${hatchId})`}
             filter={`url(#${glowId})`}
             dot={false}
             isAnimationActive={false}
-            activeDot={{ r: 4, fill: '#F95738', strokeWidth: 0 }}
+            activeDot={{ r: 4, fill: '#C84B31', strokeWidth: 0 }}
           />
           <Area
             type="monotone"
             dataKey="moderate_pct"
             name="Moderate Wait (% Waiting)"
-            stroke="#F59E0B"
+            stroke="#B57B3A"
             strokeWidth={1.8}
             strokeDasharray="4 4"
             fill="none"
@@ -144,12 +144,12 @@ export function EvilGlowingSurvivalChart({
             type="monotone"
             dataKey="fast_pct"
             name="Fast Adoption (% Waiting)"
-            stroke="#10B981"
+            stroke="#2D6A5B"
             strokeWidth={2}
             fill={`url(#grad-${uid})`}
             dot={false}
             isAnimationActive={false}
-            activeDot={{ r: 4, fill: '#10B981', strokeWidth: 0 }}
+            activeDot={{ r: 4, fill: '#2D6A5B', strokeWidth: 0 }}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -164,7 +164,7 @@ export function EvilCapsuleBarChart({
   valuePrefix = '',
   valueSuffix = '',
   height = 230,
-  barColor = '#10B981',
+  barColor = '#2D6A5B',
   vertical = true,
 }: {
   data: Array<Record<string, unknown>>;
@@ -245,7 +245,7 @@ export function EvilCapsuleBarChart({
             {data.map((row, idx) => (
               <Cell
                 key={idx}
-                fill={String(row[xKey]) === '0' ? '#F95738' : barColor}
+                fill={String(row[xKey]) === '0' ? '#C84B31' : barColor}
               />
             ))}
           </Bar>
@@ -260,7 +260,7 @@ export function EvilSegmentedRing({
   max = 100,
   label,
   sublabel,
-  color = '#10B981',
+  color = '#2D6A5B',
   size = 108,
 }: {
   value: number;
@@ -338,7 +338,7 @@ export function EvilSegmentedRing({
 
 export function EvilMiniSparkline({
   values,
-  color = '#10B981',
+  color = '#2D6A5B',
   height = 42,
 }: {
   values: number[];
@@ -389,8 +389,8 @@ export function EvilPetSurvivalBurnChart({
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
           <defs>
             <linearGradient id={`ps-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10B981" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="#10B981" stopOpacity={0.0} />
+              <stop offset="0%" stopColor="#2D6A5B" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="#2D6A5B" stopOpacity={0.0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" vertical={false} />
@@ -438,7 +438,7 @@ export function EvilPetSurvivalBurnChart({
             yAxisId="left"
             type="monotone"
             dataKey="stayPct"
-            stroke="#10B981"
+            stroke="#2D6A5B"
             strokeWidth={2.2}
             fill={`url(#ps-${uid})`}
             isAnimationActive={false}
@@ -447,9 +447,9 @@ export function EvilPetSurvivalBurnChart({
             yAxisId="right"
             type="monotone"
             dataKey="careBurn"
-            stroke="#F95738"
+            stroke="#C84B31"
             strokeWidth={2}
-            dot={{ r: 2.5, fill: '#F95738' }}
+            dot={{ r: 2.5, fill: '#C84B31' }}
             isAnimationActive={false}
           />
         </ComposedChart>
@@ -483,7 +483,7 @@ export function EvilDivergingShapChart({
           <Tooltip content={<CustomTooltip />} />
           <Bar dataKey="val" name="SHAP Log-Odds" barSize={12} radius={[6, 6, 6, 6]} isAnimationActive={false}>
             {data.map((d) => (
-              <Cell key={d.label} fill={d.val > 0 ? '#F95738' : '#10B981'} />
+              <Cell key={d.label} fill={d.val > 0 ? '#C84B31' : '#2D6A5B'} />
             ))}
           </Bar>
         </BarChart>

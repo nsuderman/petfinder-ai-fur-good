@@ -128,11 +128,26 @@ export function CommunityArena({
   const votesCap = voteResult?.session_votes_cap ?? 15;
   const maxSquadMyr = Math.max(100, ...(hub?.squad_standings.map((s) => s.total_myr) ?? [100]));
 
-  const badgeTone = (tier: string) => {
-    if (tier === 'legend') return 'bg-[#F59E0B]/15 text-[#D97706] border-[#F59E0B]/30';
-    if (tier === 'guardian') return 'bg-[#10B981]/15 text-[#059669] border-[#10B981]/30';
-    if (tier === 'champion') return 'bg-[#F95738]/15 text-[#F95738] border-[#F95738]/30';
-    return 'bg-[#0EA5E9]/15 text-[#0284C7] border-[#0EA5E9]/30';
+  const badgeStyle = (tier: string) => {
+    if (tier === 'legend') {
+      return {
+        backgroundColor: 'var(--brand-soft)',
+        color: 'var(--brand)',
+        borderColor: 'var(--brand)',
+      };
+    }
+    if (tier === 'guardian') {
+      return {
+        backgroundColor: 'var(--sage-soft)',
+        color: 'var(--sage)',
+        borderColor: 'var(--sage)',
+      };
+    }
+    return {
+      backgroundColor: 'var(--bg-card)',
+      color: 'var(--text-muted)',
+      borderColor: 'var(--border)',
+    };
   };
 
   const renderDuelCard = (pet: DuelPet, other: DuelPet, side: 'left' | 'right') => {
@@ -148,12 +163,15 @@ export function CommunityArena({
         onClick={() => handleVote(pet, other)}
         className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition-all duration-200 ${
           isWinner
-            ? 'border-[#10B981] ring-2 ring-[#10B981]/40 shadow-md'
+            ? 'shadow-md ring-2'
             : isDimmed
               ? 'opacity-65'
-              : 'hover:-translate-y-0.5 hover:border-[#F95738] hover:shadow-lg'
+              : 'hover:-translate-y-0.5 hover:shadow-lg'
         }`}
-        style={{ backgroundColor: 'var(--bg-subtle)', borderColor: isWinner ? '#10B981' : 'var(--border)' }}
+        style={{
+          backgroundColor: 'var(--bg-subtle)',
+          borderColor: isWinner ? 'var(--sage)' : 'var(--border)',
+        }}
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/10">
           <img
@@ -168,12 +186,18 @@ export function CommunityArena({
             </span>
           </div>
           {!voteResult && (
-            <div className="absolute right-3 top-3 rounded-full bg-[#F95738] px-2.5 py-0.5 text-[10px] font-semibold text-white opacity-90 shadow-xs transition group-hover:scale-105">
+            <div
+              className="absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs transition group-hover:scale-105"
+              style={{ backgroundColor: 'var(--brand)' }}
+            >
               Tap to Unlock +RM 1
             </div>
           )}
           {isWinner && (
-            <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#10B981] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+            <div
+              className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
+              style={{ backgroundColor: 'var(--sage)' }}
+            >
               <Zap className="h-3 w-3" /> +{formatMoney(voteResult?.sponsor_match_myr ?? 1, currency)} Unlocked
             </div>
           )}
@@ -190,15 +214,15 @@ export function CommunityArena({
         <div className="space-y-2 p-3.5">
           <div className="flex items-center justify-between text-[11px]">
             <span style={{ color: 'var(--text-muted)' }}>Care Runway</span>
-            <span className="font-mono-num font-semibold text-[#10B981]">
+            <span className="text-sage font-mono-num font-semibold">
               {formatMoney(isWinner && voteResult ? voteResult.pet_raised_myr : pet.raised_myr, currency)} /{' '}
               {formatMoney(pet.care_budget_myr, currency)}
             </span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-card)]">
             <div
-              className="h-full rounded-full bg-[#10B981] transition-all duration-300"
-              style={{ width: `${Math.max(5, pct)}%` }}
+              className="h-full rounded-full transition-all duration-300"
+              style={{ width: `${Math.max(5, pct)}%`, backgroundColor: 'var(--sage)' }}
             />
           </div>
         </div>
@@ -212,7 +236,10 @@ export function CommunityArena({
       <SpotlightCard className="p-5 sm:p-6 lg:col-span-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#10B981]">
+            <div
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
+              style={{ backgroundColor: 'var(--sage-soft)', color: 'var(--sage)' }}
+            >
               <ShieldCheck className="h-3.5 w-3.5" /> Free Sponsor Match · Anti-Bot Verified
             </div>
             <h2 className="mt-2 font-display text-xl font-bold sm:text-2xl">
@@ -229,7 +256,7 @@ export function CommunityArena({
           </div>
 
           <div className="studio-subtle flex items-center gap-2 rounded-xl px-3 py-2 text-xs">
-            <Flame className="h-4 w-4 text-[#F95738]" />
+            <Flame className="text-brand h-4 w-4" />
             <div>
               <div className="font-mono-num font-bold leading-none">
                 {votesUsed}/{votesCap} Votes
@@ -254,7 +281,14 @@ export function CommunityArena({
         />
 
         {duelError && (
-          <div className="mt-4 rounded-xl border border-[#F95738]/40 bg-[#F95738]/10 px-4 py-2.5 text-xs font-medium text-[#F95738]">
+          <div
+            className="mt-4 rounded-xl border px-4 py-2.5 text-xs font-medium"
+            style={{
+              borderColor: 'var(--brand)',
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand)',
+            }}
+          >
             {duelError}
           </div>
         )}
@@ -279,17 +313,21 @@ export function CommunityArena({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="mt-4 rounded-2xl border border-[#10B981]/35 bg-[#10B981]/10 p-4"
+              className="mt-4 rounded-2xl border p-4"
+              style={{
+                borderColor: 'var(--sage)',
+                backgroundColor: 'var(--sage-soft)',
+              }}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#10B981]">
+                  <div className="text-sage flex items-center gap-2 text-xs font-bold">
                     <Sparkles className="h-4 w-4" />
                     +{formatMoney(voteResult.sponsor_match_myr, currency)} Sponsor Match Unlocked for{' '}
                     {voteResult.winner_name}!
                   </div>
                   <div className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                    Vision AI Pawpularity: Your pick{' '}
+                    Vision AI Score: Your pick{' '}
                     <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
                       {Math.round(voteResult.winner_pawpularity)}/100
                     </strong>{' '}
@@ -298,7 +336,7 @@ export function CommunityArena({
                       {Math.round(voteResult.loser_pawpularity)}/100
                     </strong>{' '}
                     ·{' '}
-                    <span className="font-semibold text-[#10B981]">
+                    <span className="text-sage font-semibold">
                       {voteResult.agreed_with_ai
                         ? 'Matched Vision AI appeal!'
                         : 'Great eye—helping shelters spot hidden gems!'}
@@ -310,15 +348,14 @@ export function CommunityArena({
                   <button
                     type="button"
                     onClick={() => onSelectPet(voteResult.winner_pet_id, 25)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#F95738] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-90"
+                    className="btn-brand inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-xs transition"
                   >
                     <Heart className="h-3.5 w-3.5" /> Sponsor {voteResult.winner_name} +RM 25
                   </button>
                   <button
                     type="button"
                     onClick={handleNextFaceOff}
-                    className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition hover:opacity-90"
-                    style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-card)' }}
+                    className="btn-ink inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition hover:opacity-90"
                   >
                     Next Face-Off <ArrowRight className="h-3.5 w-3.5" />
                   </button>
@@ -334,7 +371,7 @@ export function CommunityArena({
         <div id="leaderboard" className="scroll-mt-24">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F95738]">
+              <div className="text-brand inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
                 <Trophy className="h-3.5 w-3.5" /> Community Leaderboard
               </div>
               <h2 className="mt-0.5 font-display text-xl font-bold">
@@ -376,29 +413,26 @@ export function CommunityArena({
                 const isYou =
                   savedDonorName.trim().length > 0 &&
                   savedDonorName.trim().toLowerCase() === d.donor_name.toLowerCase();
-                const medalBg =
+                const rankBg =
                   d.rank === 1
-                    ? 'bg-[#F59E0B] text-white'
-                    : d.rank === 2
-                      ? 'bg-[#71717A] text-white'
-                      : d.rank === 3
-                        ? 'bg-[#F95738] text-white'
-                        : 'bg-[var(--bg-card)] text-[var(--text-muted)]';
+                    ? { backgroundColor: 'var(--brand)', color: '#FFFFFF' }
+                    : d.rank <= 3
+                      ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-card)' }
+                      : { backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' };
 
                 return (
                   <div
                     key={`${d.donor_name}-${d.rank}`}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-xs transition ${
-                      isYou ? 'ring-1 ring-[#F95738]' : ''
-                    }`}
+                    className="flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-xs transition"
                     style={{
                       backgroundColor: 'var(--bg-subtle)',
-                      borderColor: isYou ? '#F95738' : 'var(--border)',
+                      borderColor: isYou ? 'var(--brand)' : 'var(--border)',
                     }}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
-                        className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${medalBg}`}
+                        className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold"
+                        style={rankBg}
                       >
                         {d.rank}
                       </span>
@@ -406,7 +440,10 @@ export function CommunityArena({
                         <div className="flex items-center gap-1.5">
                           <span className="truncate font-semibold">{d.donor_name}</span>
                           {isYou && (
-                            <span className="rounded bg-[#F95738] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                            <span
+                              className="rounded px-1.5 py-0.5 text-[9px] font-bold text-white"
+                              style={{ backgroundColor: 'var(--brand)' }}
+                            >
                               YOU
                             </span>
                           )}
@@ -414,9 +451,8 @@ export function CommunityArena({
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px]">
                           <span style={{ color: 'var(--text-muted)' }}>{d.squad}</span>
                           <span
-                            className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.25 font-semibold ${badgeTone(
-                              d.badge.tier,
-                            )}`}
+                            className="inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.25 font-semibold"
+                            style={badgeStyle(d.badge.tier)}
                           >
                             <Award className="h-2.5 w-2.5" /> {d.badge.title}
                           </span>
@@ -424,7 +460,7 @@ export function CommunityArena({
                       </div>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="font-mono-num font-bold text-[#10B981]">
+                      <div className="text-sage font-mono-num font-bold">
                         {formatMoney(d.total_myr, currency)}
                       </div>
                       <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
@@ -442,7 +478,7 @@ export function CommunityArena({
                   <div key={sq.squad} className="studio-subtle rounded-xl px-3.5 py-2.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono-num text-[11px] font-bold text-[#F95738]">
+                        <span className="text-brand font-mono-num text-[11px] font-bold">
                           #{sq.rank}
                         </span>
                         <div>
@@ -452,14 +488,14 @@ export function CommunityArena({
                           </div>
                         </div>
                       </div>
-                      <strong className="font-mono-num text-[#10B981]">
+                      <strong className="text-sage font-mono-num">
                         {formatMoney(sq.total_myr, currency)}
                       </strong>
                     </div>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-card)]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#F95738] transition-all"
-                        style={{ width: `${barPct}%` }}
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${barPct}%`, backgroundColor: 'var(--brand)' }}
                       />
                     </div>
                   </div>
@@ -474,11 +510,12 @@ export function CommunityArena({
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                      style={
                         ev.kind === 'duel_match'
-                          ? 'bg-[#10B981]/15 text-[#10B981]'
-                          : 'bg-[#F95738]/15 text-[#F95738]'
-                      }`}
+                          ? { backgroundColor: 'var(--sage-soft)', color: 'var(--sage)' }
+                          : { backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }
+                      }
                     >
                       {ev.kind === 'duel_match' ? (
                         <Zap className="h-3.5 w-3.5" />
@@ -492,14 +529,14 @@ export function CommunityArena({
                         <span style={{ color: 'var(--text-muted)' }}>
                           {ev.kind === 'duel_match' ? 'unlocked match for' : 'backed'}
                         </span>{' '}
-                        <strong className="text-[#F95738]">{ev.pet_name}</strong>
+                        <strong className="text-brand">{ev.pet_name}</strong>
                       </div>
                       <div className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
                         {ev.detail} · {ev.squad}
                       </div>
                     </div>
                   </div>
-                  <span className="font-mono-num shrink-0 font-bold text-[#10B981]">
+                  <span className="text-sage font-mono-num shrink-0 font-bold">
                     +{formatMoney(ev.amount_myr, currency)}
                   </span>
                 </div>
@@ -513,9 +550,9 @@ export function CommunityArena({
             const topPet = hub?.almost_funded?.[0];
             if (topPet) onSelectPet(topPet.PetID, Math.min(50, Math.max(10, Math.round(topPet.remaining_myr))));
           }}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#09090B] py-2.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-[#09090B]"
+          className="btn-ink mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition hover:opacity-90"
         >
-          <Trophy className="h-3.5 w-3.5 text-[#F59E0B]" />
+          <Trophy className="text-brand h-3.5 w-3.5" />
           Claim Your Spot on the Leaderboard
           <ArrowRight className="h-3.5 w-3.5" />
         </button>

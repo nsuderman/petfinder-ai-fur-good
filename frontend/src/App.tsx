@@ -12,12 +12,12 @@ import {
   LayoutDashboard,
   Menu,
   Moon,
-  PawPrint,
   Search,
   Sun,
   X,
 } from 'lucide-react';
 import { fetchLedger, fetchOptions, formatMoney } from './api';
+import { BrandLogo } from './components/BrandLogo';
 import { CommandCenter } from './components/CommandCenter';
 import { CommandPalette } from './components/CommandPalette';
 import { ModelEconomics } from './components/ModelEconomics';
@@ -211,16 +211,8 @@ export function App() {
   const sidebarBody = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
-        <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#09090B] text-white shadow-xs dark:bg-white dark:text-[#09090B]">
-            <PawPrint className="h-4 w-4 text-[#F95738]" />
-          </div>
-          <div>
-            <div className="font-display text-sm font-bold leading-none">UntilHome ERP</div>
-            <div className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              Internal Shelter Console
-            </div>
-          </div>
+        <div className="px-2 py-1.5">
+          <BrandLogo subtitle="Shelter Ops ERP" size="sm" />
         </div>
 
         <button
@@ -266,7 +258,7 @@ export function App() {
                       )}
                       <Icon
                         className={`relative z-10 h-4 w-4 ${
-                          active ? 'text-[#10B981]' : 'opacity-75'
+                          active ? 'text-sage' : 'opacity-75'
                         }`}
                       />
                       <span className="relative z-10 font-semibold">{item.label}</span>
@@ -283,9 +275,9 @@ export function App() {
         <div className="studio-subtle rounded-xl p-3 text-[11px]">
           <div className="flex items-center justify-between font-semibold">
             <span className="inline-flex items-center gap-1.5">
-              <Cpu className="h-3.5 w-3.5 text-[#10B981]" /> Pure CPU ONNX
+              <Cpu className="text-sage h-3.5 w-3.5" /> Pure CPU ONNX
             </span>
-            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--sage)' }} />
           </div>
           <div className="font-mono-num mt-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
             MobileNetV3 · 2.6 ms · $0 API
@@ -408,9 +400,9 @@ export function App() {
               <div className="flex shrink-0 items-center gap-2">
                 {ledger && (
                   <div className="studio-subtle hidden items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:inline-flex">
-                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--sage)' }} />
                     <span style={{ color: 'var(--text-muted)' }}>Raised:</span>
-                    <strong className="text-[#10B981]">
+                    <strong className="text-sage">
                       <AnimatedNumber
                         value={raisedDisplay}
                         decimals={2}
@@ -541,9 +533,13 @@ export function App() {
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            className="studio-card fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 p-4 shadow-2xl ring-1 ring-[#10B981]/35"
+            className="studio-card fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 p-4 shadow-2xl"
+            style={{ borderColor: 'var(--sage)' }}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10B981]/15 text-[#10B981]">
+            <span
+              className="text-sage flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+              style={{ backgroundColor: 'var(--sage-soft)' }}
+            >
               <CheckCircle2 className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1 text-xs">

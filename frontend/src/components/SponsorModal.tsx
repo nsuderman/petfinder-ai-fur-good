@@ -235,9 +235,13 @@ export function SponsorModal({
               <img
                 src={`/api/pet-image/${detail.PetID}`}
                 alt={detail.Name}
-                className="h-24 w-24 rounded-2xl border-2 border-[#10B981] object-cover shadow-md"
+                className="h-24 w-24 rounded-2xl border-2 object-cover shadow-md"
+                style={{ borderColor: 'var(--sage)' }}
               />
-              <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#10B981] text-white shadow-sm ring-4 ring-[var(--bg-card)]">
+              <span
+                className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full text-white shadow-sm ring-4 ring-[var(--bg-card)]"
+                style={{ backgroundColor: 'var(--sage)' }}
+              >
                 <Check className="h-4 w-4 stroke-[3]" />
               </span>
             </motion.div>
@@ -248,17 +252,20 @@ export function SponsorModal({
               transition={{ delay: 0.08 }}
               className="mt-5"
             >
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/12 px-3 py-1 text-[11px] font-bold text-[#10B981]">
+              <div
+                className="text-sage inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold"
+                style={{ backgroundColor: 'var(--sage-soft)' }}
+              >
                 <Sparkles className="h-3.5 w-3.5" /> Gift Confirmed · 2× Sponsor Matched
               </div>
 
               <h3 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-[1.65rem]">
                 You fed and sheltered {detail.Name} for{' '}
-                <span className="text-[#10B981]">{receiptDays} days</span>!
+                <span className="text-sage">{receiptDays} days</span>!
               </h3>
 
               {fundedGrantsSnapshot.length > 0 && (
-                <p className="mt-1.5 text-xs font-medium text-[#F95738]">
+                <p className="text-brand mt-1.5 text-xs font-medium">
                   + Included {fundedGrantsSnapshot.join(' & ')}
                 </p>
               )}
@@ -267,7 +274,7 @@ export function SponsorModal({
             {/* 3 Clean Impact Cards */}
             <div className="mt-5 grid grid-cols-3 gap-2.5 text-left">
               <div className="studio-subtle rounded-2xl p-3">
-                <Home className="h-4 w-4 text-[#10B981]" />
+                <Home className="text-sage h-4 w-4" />
                 <div className="font-mono-num mt-2 text-lg font-bold leading-none">
                   {receiptDays} Days
                 </div>
@@ -276,7 +283,7 @@ export function SponsorModal({
                 </div>
               </div>
               <div className="studio-subtle rounded-2xl p-3">
-                <Utensils className="h-4 w-4 text-[#F95738]" />
+                <Utensils className="text-brand h-4 w-4" />
                 <div className="font-mono-num mt-2 text-lg font-bold leading-none">
                   {receiptMeals} Meals
                 </div>
@@ -285,12 +292,12 @@ export function SponsorModal({
                 </div>
               </div>
               <div className="studio-subtle rounded-2xl p-3">
-                <Trophy className="h-4 w-4 text-[#F59E0B]" />
+                <Trophy className="text-brand h-4 w-4" />
                 <div className="font-mono-num mt-2 text-lg font-bold leading-none">
                   Rank #{receipt.donor_rank ?? 1}
                 </div>
                 <div className="mt-1 flex items-center gap-1 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  <Award className="h-3 w-3 shrink-0 text-[#F59E0B]" />
+                  <Award className="text-brand h-3 w-3 shrink-0" />
                   <span className="truncate">{receipt.badge?.title ?? 'Supporter'}</span>
                 </div>
               </div>
@@ -304,7 +311,7 @@ export function SponsorModal({
                     ? `${detail.Name} is 100% funded!`
                     : `${detail.Name} is now ${afterPct}% funded`}
                 </span>
-                <span className="font-mono-num font-semibold text-[#10B981]">
+                <span className="text-sage font-mono-num font-semibold">
                   {formatMoney(receipt.pet_raised_myr, currency)} / {formatMoney(budgetMyr, currency)}
                 </span>
               </div>
@@ -313,7 +320,8 @@ export function SponsorModal({
                   initial={{ width: `${Math.max(4, beforePctSnapshot)}%` }}
                   animate={{ width: `${Math.max(6, afterPct)}%` }}
                   transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#F95738]"
+                  className="h-full rounded-full"
+                  style={{ backgroundColor: afterPct >= 100 ? 'var(--sage)' : 'var(--brand)' }}
                 />
               </div>
               <div
@@ -340,9 +348,9 @@ export function SponsorModal({
                     setTimeout(onViewLeaderboard, 120);
                   }
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#09090B] py-3 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-[#09090B]"
+                className="btn-ink inline-flex items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-semibold transition hover:opacity-90"
               >
-                <Trophy className="h-3.5 w-3.5 text-[#F59E0B]" />
+                <Trophy className="text-brand h-3.5 w-3.5" />
                 View My Spot on Leaderboard
               </button>
               <button
@@ -375,11 +383,11 @@ export function SponsorModal({
                 <div className="mt-2 flex items-center gap-2.5">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                     <div
-                      className="h-full rounded-full bg-[#10B981]"
-                      style={{ width: `${Math.max(5, currentPct)}%` }}
+                      className="h-full rounded-full"
+                      style={{ width: `${Math.max(5, currentPct)}%`, backgroundColor: 'var(--sage)' }}
                     />
                   </div>
-                  <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#10B981]">
+                  <span className="text-sage font-mono-num shrink-0 text-[11px] font-semibold">
                     {currentPct}% funded
                   </span>
                 </div>
@@ -387,15 +395,18 @@ export function SponsorModal({
             </div>
 
             {/* Live Impact Preview Banner */}
-            <div className="rounded-2xl border border-[#10B981]/30 bg-[#10B981]/10 px-4 py-3 text-xs leading-relaxed">
-              <div className="flex items-center gap-1.5 font-bold text-[#10B981]">
+            <div
+              className="rounded-2xl border px-4 py-3 text-xs leading-relaxed"
+              style={{ borderColor: 'var(--sage)', backgroundColor: 'var(--sage-soft)' }}
+            >
+              <div className="text-sage flex items-center gap-1.5 font-bold">
                 <Home className="h-3.5 w-3.5" />
                 Feeds &amp; shelters {detail.Name} for {impactDays} days ({impactMeals} warm meals)
               </div>
               <div className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
                 Your <strong style={{ color: 'var(--text-primary)' }}>{formatMoney(totalMyr, currency)}</strong>{' '}
                 doubles to{' '}
-                <strong className="text-[#10B981]">{formatMoney(doubledMyr, currency)}</strong>{' '}
+                <strong className="text-sage">{formatMoney(doubledMyr, currency)}</strong>{' '}
                 with 2× corporate sponsor match.
               </div>
             </div>
@@ -421,8 +432,8 @@ export function SponsorModal({
                       style={
                         active
                           ? {
-                              borderColor: '#F95738',
-                              backgroundColor: 'rgba(249, 87, 56, 0.10)',
+                              borderColor: 'var(--brand)',
+                              backgroundColor: 'var(--brand-soft)',
                             }
                           : {
                               borderColor: 'var(--border)',
@@ -432,7 +443,7 @@ export function SponsorModal({
                     >
                       <div
                         className="font-mono-num text-xs font-bold"
-                        style={{ color: active ? '#F95738' : 'var(--text-primary)' }}
+                        style={{ color: active ? 'var(--brand)' : 'var(--text-primary)' }}
                       >
                         {tile.label}
                       </div>
@@ -463,9 +474,9 @@ export function SponsorModal({
                         style={
                           active
                             ? {
-                                borderColor: '#10B981',
-                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                                color: '#10B981',
+                                borderColor: 'var(--sage)',
+                                backgroundColor: 'var(--sage-soft)',
+                                color: 'var(--sage)',
                               }
                             : {
                                 borderColor: 'var(--border)',
@@ -495,7 +506,7 @@ export function SponsorModal({
                   value={donorName}
                   onChange={(e) => setDonorName(e.target.value)}
                   placeholder="Kind Pet Lover"
-                  className="studio-subtle w-full rounded-xl px-3 py-2 text-xs outline-none focus:border-[#10B981]"
+                  className="studio-subtle w-full rounded-xl px-3 py-2 text-xs outline-none focus:border-[var(--sage)]"
                 />
               </div>
               <div>
@@ -505,7 +516,7 @@ export function SponsorModal({
                 <select
                   value={squad}
                   onChange={(e) => setSquad(e.target.value)}
-                  className="studio-subtle w-full rounded-xl px-2.5 py-2 text-xs outline-none focus:border-[#10B981]"
+                  className="studio-subtle w-full rounded-xl px-2.5 py-2 text-xs outline-none focus:border-[var(--sage)]"
                 >
                   {RESCUE_SQUADS.map((sq) => (
                     <option key={sq.name} value={sq.name}>
@@ -525,7 +536,7 @@ export function SponsorModal({
                   className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition"
                   style={
                     payMethod === 'duitnow_sandbox'
-                      ? { backgroundColor: 'var(--bg-card)', color: '#F95738' }
+                      ? { backgroundColor: 'var(--bg-card)', color: 'var(--brand)' }
                       : { color: 'var(--text-muted)' }
                   }
                 >
@@ -537,7 +548,7 @@ export function SponsorModal({
                   className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition"
                   style={
                     payMethod === 'stripe_sandbox'
-                      ? { backgroundColor: 'var(--bg-card)', color: '#F95738' }
+                      ? { backgroundColor: 'var(--bg-card)', color: 'var(--brand)' }
                       : { color: 'var(--text-muted)' }
                   }
                 >
@@ -550,7 +561,7 @@ export function SponsorModal({
               type="button"
               disabled={submitting}
               onClick={handleCheckout}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F95738] py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
+              className="btn-brand flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold shadow-sm transition disabled:opacity-60"
             >
               <HeartHandshake className="h-4 w-4" />
               {submitting
@@ -560,7 +571,7 @@ export function SponsorModal({
 
             <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--text-muted)' }}>
               <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" /> Sandbox · Zero real charge
+                <ShieldCheck className="text-sage h-3.5 w-3.5" /> Sandbox · Zero real charge
               </span>
               <button
                 type="button"
@@ -582,10 +593,10 @@ export function SponsorModal({
                 </div>
                 <div className="mb-2 flex flex-wrap items-center gap-3 text-[10px]" style={{ color: 'var(--text-muted)' }}>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-[#10B981]" /> % Still Waiting for Adoption
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--sage)' }} /> % Still Waiting for Adoption
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-[#F95738]" /> Est. Cumulative Care Cost
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--brand)' }} /> Est. Cumulative Care Cost
                   </span>
                 </div>
                 <SurvivalBurnChart

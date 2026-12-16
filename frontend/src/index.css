@@ -1,41 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #F7F8FA;
+  --bg-canvas: #FAF7F2;
   --bg-card: #FFFFFF;
-  --bg-subtle: #F1F3F6;
+  --bg-subtle: #F3EEE7;
   --bg-elevated: #FFFFFF;
-  --border: #E4E4E7;
-  --border-strong: #D4D4D8;
-  --text-primary: #09090B;
-  --text-muted: #71717A;
-  --accent-emerald: #10B981;
-  --accent-teal: #0D9488;
-  --accent-coral: #F95738;
-  --accent-amber: #F59E0B;
-  --accent-cyan: #0EA5E9;
-  --dot-color: rgba(9, 9, 11, 0.065);
-  --tooltip-bg: #09090B;
-  --tooltip-text: #FAFAFA;
+  --border: #E6DFD5;
+  --border-strong: #D3C8BA;
+  --text-primary: #1C1917;
+  --text-muted: #6B6259;
+  --brand: #C84B31;
+  --brand-hover: #B03E26;
+  --brand-soft: rgba(200, 75, 49, 0.10);
+  --sage: #2D6A5B;
+  --sage-soft: rgba(45, 106, 91, 0.10);
+  --ochre: #B57B3A;
+  --accent-emerald: #2D6A5B;
+  --accent-teal: #2D6A5B;
+  --accent-coral: #C84B31;
+  --accent-amber: #B57B3A;
+  --accent-cyan: #2D6A5B;
+  --dot-color: rgba(28, 25, 23, 0.045);
+  --tooltip-bg: #1C1917;
+  --tooltip-text: #FAF7F2;
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #09090B;
-  --bg-card: #111113;
-  --bg-subtle: #18181B;
-  --bg-elevated: #16161A;
-  --border: #27272A;
-  --border-strong: #3F3F46;
-  --text-primary: #FAFAFA;
-  --text-muted: #A1A1AA;
-  --accent-emerald: #34D399;
-  --accent-teal: #2DD4BF;
-  --accent-coral: #FF6B4A;
-  --accent-amber: #FBBF24;
-  --accent-cyan: #38BDF8;
-  --dot-color: rgba(255, 255, 255, 0.06);
-  --tooltip-bg: #18181B;
-  --tooltip-text: #FAFAFA;
+  --bg-canvas: #121110;
+  --bg-card: #1A1816;
+  --bg-subtle: #24211D;
+  --bg-elevated: #201E1B;
+  --border: #302B26;
+  --border-strong: #443D36;
+  --text-primary: #FAF7F2;
+  --text-muted: #A39A8F;
+  --brand: #E06348;
+  --brand-hover: #EB755C;
+  --brand-soft: rgba(224, 99, 72, 0.14);
+  --sage: #56A38F;
+  --sage-soft: rgba(86, 163, 143, 0.14);
+  --ochre: #D19A56;
+  --accent-emerald: #56A38F;
+  --accent-teal: #56A38F;
+  --accent-coral: #E06348;
+  --accent-amber: #D19A56;
+  --accent-cyan: #56A38F;
+  --dot-color: rgba(250, 247, 242, 0.04);
+  --tooltip-bg: #1A1816;
+  --tooltip-text: #FAF7F2;
 }
 
 @layer base {
@@ -60,7 +72,7 @@
 
 .bg-dot-grid {
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-size: 22px 22px;
 }
 
 .studio-card {
@@ -72,4 +84,26 @@
 .studio-subtle {
   background-color: var(--bg-subtle);
   border: 1px solid var(--border);
+}
+
+.btn-brand {
+  background-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.btn-brand:hover {
+  background-color: var(--brand-hover);
+}
+
+.btn-ink {
+  background-color: var(--text-primary);
+  color: var(--bg-card);
+}
+
+.text-brand {
+  color: var(--brand);
+}
+
+.text-sage {
+  color: var(--sage);
 }

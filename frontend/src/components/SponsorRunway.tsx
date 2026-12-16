@@ -57,20 +57,29 @@ export function SponsorRunway({
     const label = formatStayPct(p);
     if (tier === 'urgent') {
       return (
-        <span className="rounded-full bg-[#F95738] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+        <span
+          className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs"
+          style={{ backgroundColor: 'var(--brand)' }}
+        >
           Urgent · {label} &gt;30d
         </span>
       );
     }
     if (tier === 'moderate') {
       return (
-        <span className="rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+        <span
+          className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-xs"
+          style={{ backgroundColor: 'var(--text-primary)', color: 'var(--bg-card)' }}
+        >
           Elevated · {label} &gt;30d
         </span>
       );
     }
     return (
-      <span className="rounded-full bg-[#10B981] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+      <span
+        className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs"
+        style={{ backgroundColor: 'var(--sage)' }}
+      >
         Starter · {label} &gt;30d
       </span>
     );
@@ -125,7 +134,7 @@ export function SponsorRunway({
                 setSearch(e.target.value);
               }}
               placeholder="Search name, breed, state, or PetID..."
-              className="studio-subtle w-full rounded-xl py-2 pl-9 pr-3 text-xs outline-none focus:border-[#10B981]"
+              className="studio-subtle w-full rounded-xl py-2 pl-9 pr-3 text-xs outline-none focus:border-[var(--brand)]"
             />
           </div>
           <select
@@ -214,7 +223,10 @@ export function SponsorRunway({
                       )}
                     </div>
                     <div className="font-mono-num absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
-                      <span className="rounded-lg bg-[#10B981] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                      <span
+                        className="rounded-lg px-2 py-0.5 text-[10px] font-bold text-white shadow-xs"
+                        style={{ backgroundColor: 'var(--sage)' }}
+                      >
                         2× Match
                       </span>
                       <span className="rounded-lg bg-black/75 px-2 py-0.5 text-[11px] text-white backdrop-blur-xs">
@@ -270,29 +282,27 @@ export function SponsorRunway({
                             {Math.round(pet.days_low)}–{Math.round(pet.days_high)}d
                           </strong>
                         </span>
-                        <span className="font-mono-num font-semibold text-[#10B981]">
+                        <span className="text-sage font-mono-num font-semibold">
                           {formatMoney(pet.raised_myr, currency)} /{' '}
                           {formatMoney(pet.care_budget_myr, currency)}
                         </span>
                       </div>
                       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                         <div
-                          className="h-full rounded-full bg-[#10B981] transition-all"
-                          style={{ width: `${Math.max(4, pctFunded)}%` }}
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${Math.max(4, pctFunded)}%`,
+                            backgroundColor: pctFunded >= 100 ? 'var(--sage)' : 'var(--brand)',
+                          }}
                         />
                       </div>
 
                       <button
                         type="button"
                         onClick={() => onSelectPet(pet.PetID)}
-                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition hover:opacity-90"
-                        style={{
-                          borderColor: 'var(--border-strong)',
-                          backgroundColor: 'var(--text-primary)',
-                          color: 'var(--bg-card)',
-                        }}
+                        className="btn-ink mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition hover:opacity-90"
                       >
-                        <Heart className="h-3.5 w-3.5 text-[#F95738]" /> Sponsor Care Runway
+                        <Heart className="text-brand h-3.5 w-3.5" /> Sponsor Care Runway
                       </button>
                     </div>
                   </div>

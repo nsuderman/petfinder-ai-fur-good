@@ -35,7 +35,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
           opacity: pos.opacity,
-          background: `radial-gradient(260px circle at ${pos.x}px ${pos.y}px, rgba(16, 185, 129, 0.08), transparent 65%)`,
+          background: `radial-gradient(260px circle at ${pos.x}px ${pos.y}px, var(--sage-soft), transparent 65%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>
@@ -95,7 +95,7 @@ export function RadialGauge({
   size?: number;
 }) {
   const color =
-    tone === 'terracotta' ? '#F95738' : tone === 'amber' ? '#F59E0B' : '#10B981';
+    tone === 'terracotta' ? '#C84B31' : tone === 'amber' ? '#B57B3A' : '#2D6A5B';
   return (
     <EvilSegmentedRing
       value={value}
