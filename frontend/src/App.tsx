@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BarChart3,
   Camera,
+  CheckCircle2,
   ClipboardCheck,
   Cpu,
   HeartHandshake,
@@ -16,7 +17,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { fetchLedger, fetchOptions } from './api';
+import { fetchLedger, fetchOptions, formatMoney } from './api';
 import { CommandCenter } from './components/CommandCenter';
 import { CommandPalette } from './components/CommandPalette';
 import { ModelEconomics } from './components/ModelEconomics';
@@ -116,6 +117,18 @@ export function App() {
   const [activePetId, setActivePetId] = useState<string | null>(null);
   const [activePresetMyr, setActivePresetMyr] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [donationToast, setDonationToast] = useState<{
+    petName: string;
+    daysSheltered: number;
+    amountMyr: number;
+    rank?: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!donationToast) return;
+    const t = window.setTimeout(() => setDonationToast(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [donationToast]);
 
   const openSponsorModal = (petId: string, presetAmountMyr?: number | null) => {
     setActivePresetMyr(presetAmountMyr ?? null);
@@ -167,9 +180,20 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDonated = (_receipt: DonationReceipt, nextLedger: LedgerSummary) => {
+  const handleDonated = (receipt: DonationReceipt, nextLedger: LedgerSummary) => {
     setLedger(nextLedger);
     setRefreshKey((k) => k + 1);
+    const daysMatch = receipt.items.join(' ').match(/\((\d+)\s+days/i);
+    const totalImpact = receipt.total_impact_myr ?? receipt.amount_myr * 2;
+    const daysSheltered = daysMatch
+      ? Number(daysMatch[1])
+      : Math.max(1, Math.round(totalImpact / (50 / 7)));
+    setDonationToast({
+      petName: receipt.pet_name,
+      daysSheltered,
+      amountMyr: receipt.amount_myr,
+      rank: receipt.donor_rank,
+    });
   };
 
   const handlePublished = () => {
@@ -499,7 +523,49 @@ export function App() {
           setActivePresetMyr(null);
         }}
         onDonated={handleDonated}
+        onViewLeaderboard={() => {
+          if (surface !== 'public') {
+            goToPublic();
+            setTimeout(() => {
+              document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 150);
+          } else {
+            document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }}
       />
+
+      <AnimatePresence>
+        {donationToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            className="studio-card fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 p-4 shadow-2xl ring-1 ring-[#10B981]/35"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10B981]/15 text-[#10B981]">
+              <CheckCircle2 className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1 text-xs">
+              <div className="font-semibold">
+                You fed &amp; sheltered {donationToast.petName} for {donationToast.daysSheltered} days!
+              </div>
+              <div className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                {formatMoney(donationToast.amountMyr, currency)} pledge doubled
+                {donationToast.rank ? ` · Rank #${donationToast.rank} on Leaderboard` : ''}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDonationToast(null)}
+              className="rounded-lg p-1 opacity-60 transition hover:opacity-100"
+              aria-label="Dismiss notification"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
